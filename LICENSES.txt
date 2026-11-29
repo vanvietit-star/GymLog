@@ -1,4 +1,4 @@
-Design references (no upstream runtime copied):
+Selected upstream algorithms and effects adapted for local use (not complete upstream runtimes):
 https://github.com/finktheartist/sakuga-vfx
 https://github.com/juliangarnier/anime
 

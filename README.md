@@ -1,14 +1,17 @@
-# Gym Log Anime Edition — Preview 1
+# Gym Log Anime Edition — Preview 2
 
-Dark Manga, offline-first, mobile PWA. **Deploy only to a separate HTTPS origin**, never to a subpath on vanvietit-star.github.io. The preview starts with its own storage; import an existing ZIP backup only if you choose to. Production database and main branch are not migrated by this package.
+Deploy **to the same isolated preview origin as Preview 1**, not to the production GitHub Pages origin. The database and manifest ID remain unchanged, so the preview data can be reused if the origin is unchanged. Export a ZIP backup first. Production stays untouched.
 
 ## Deploy
-Create a separate Cloudflare Pages project, choose Direct Upload and upload the release ZIP (index.html at root). Open its actual HTTPS address on Safari and Add to Home Screen. No build command or external dependencies.
+Upload this ZIP (index.html at root) as static assets to the existing preview deployment. No build command, CDN or external runtime. The `sw.js` cache key is `gym-v10-anime-preview-2`; all app shell assets are local. Close/reopen the preview after deployment, and verify `GYM LOG 02 / PREVIEW` appears. Do not clear site data to update the app.
 
-## Changes
-- New manga CSS and original WAAPI/canvas motion, inspired by Sakuga VFX and Anime.js (not bundling their runtime). MIT notices in LICENSES.txt.
-- App.js, storage.js, legacy.js and original styles.css match the production blobs. No schema or business-logic modifications.
-- Distinct preview identity, icons and cache.
+## Presentation rewrite
+- `ui-v2.js`: new view layer — mission dashboard, focused exercise workspace with full list toggle, training HUD, archive, analysis, grouped journal form, dedicated weight entry and backups. Reuses original data-action contracts and calculations.
+- `anime.css`: replacement theme with explicit grid sizing, non-wrapping 104px weight save button at 390px, diagonal design, halftone and new navigation.
+- `motion.js`: selected Sakuga core drawing primitives and Anime.js v4.5.0 underdamped spring solver, adapted into a local bounded canvas/WAAPI implementation (not full upstream runtime). No Japanese lettering or sound. Effects after confirmed state changes; reduced motion supported. MIT notices retained.
+- `app.js`, `storage.js`, `legacy.js`, `styles.css` are byte-for-byte the Preview 1 originals. No data/schema or business-logic change.
 
 ## Verification
-Node syntax checks; Chromium in-memory 390px UI test for all five tabs, tick and finish, weight, sample v9 migration. Zero uncaught page errors in those flows. Storage persistence and service worker offline verification require an actual HTTPS deployment; Safari/iPhone device tests are outstanding.
+- Node syntax checks for all JS.
+- Chromium in-memory UI at 320/375/390/430px: all five tabs, no horizontal overflow, exercise selection, all/one view, tick and finish, save weight, journal save and mode switching, sample v9 migration, reduced-motion behavior. No uncaught page errors in exercised flows. Tick canvas visible after actual click.
+- Browser storage was simulated in these UI tests. Actual IndexedDB persistence, service worker offline reload and Safari/iPhone standalone still require device testing; the environment blocks local HTTP navigation.
