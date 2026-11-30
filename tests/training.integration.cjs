@@ -1,0 +1,21 @@
+'use strict';
+const fs=require('node:fs');const path=require('node:path');const assert=require('node:assert/strict');
+const training=fs.readFileSync(path.join(__dirname,'../training.js'),'utf8');const source=fs.readFileSync(path.join(__dirname,'../app.js'),'utf8');const app=source.slice(0,source.indexOf("$('#app').addEventListener('input'"));
+const integrate=async (training,app)=>{const make=new Function("Storage","window","scrollTo","confirm","prompt","G",training+"\n"+app+`
+let shouldSave=true;let notices=[];persist=async()=>shouldSave;render=()=>{};notify=(m)=>notices.push(m);
+return {act,startWorkout,finishWorkout,viewWorkout,viewHome,nextPlan,selectedPlan,Training,PLANS,LIB,setState:s=>S=s,getState:()=>S,setSave:v=>shouldSave=v,ui,notices};`);
+const api=make({uid:()=>String(Math.random())},{scrollY:0,scrollTo(){}},()=>{},()=>true,()=>"60",{});
+const blank=()=>({version:10,settings:{},workouts:[],shooting:[],weights:[],draft:null,timerUntil:0});
+api.setState(blank());api.startWorkout("A");let s=api.getState();assert(s.draft.exercises.every(e=>e.sets.length===2),"starter sets");assert(s.settings.training.enabled,"initial config persisted");
+const oldId=s.draft.id;api.startWorkout("B");assert(s.draft.id===oldId,"resume old draft");
+await api.act({dataset:{action:"add-warmup",i:"0"}});assert(s.draft.exercises[0].sets[0].kind==="warmup","warm-up placement");
+const e=s.draft.exercises[0];e.sets[0].w=5;e.sets[0].r=10;
+await api.act({dataset:{action:"toggle-set",i:"0",j:"0"}});assert(s.timerUntil-Date.now()>=59000&&s.timerUntil-Date.now()<=60000,"warmup timer");
+e.sets[1].w=10;e.sets[1].r=8;await api.act({dataset:{action:"toggle-set",i:"0",j:"1"}});assert(s.timerUntil-Date.now()>=149000&&s.timerUntil-Date.now()<=150000,"working timer");
+const markup=api.viewWorkout();assert(markup.includes("+ Warm-up")&&markup.includes("2 × 8-12"),"working view");
+let before=JSON.stringify(s.draft),timer=s.timerUntil;api.setSave(false);await api.finishWorkout();assert(JSON.stringify(s.draft)===before&&s.timerUntil===timer&&s.workouts.length===0,"finish rollback");
+api.setSave(true);await api.finishWorkout();assert(!s.draft&&s.workouts.length===1&&api.nextPlan()==="B","finish and next plan");assert(s.workouts[0].exercises[0].sets.length===2,"saved completed sets");assert(!api.Training.qualifies(s.workouts[0],s.settings.training),"partial not eligible");
+api.startWorkout("B");before=JSON.stringify(s.draft);await api.act({dataset:{action:"training-toggle"}});assert(JSON.stringify(s.draft)===before&&s.settings.training.enabled,"toggle blocked during draft");
+api.setSave(false);await api.act({dataset:{action:"cancel-workout"}});assert(JSON.stringify(s.draft)===before,"cancel rollback");
+return 12;};
+integrate(training,app).then(n=>console.log(n+' mock integration checks passed')).catch(e=>{console.error(e);process.exitCode=1});
