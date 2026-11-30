@@ -18,3 +18,8 @@ Node --check for all JS; Chromium in-memory with mock storage: two modes, gym dr
 - Mode-specific 360 ms entry swipe, reduced-motion respected.
 - Scoped cache lookup and versioned UI assets. No changes to app.js, storage.js, legacy.js, journal logic or IndexedDB.
 - Exercise motion remains outside this update.
+
+## v11.2 Training Update (development candidate)
+- Beginner progression, separate warm-up sets, unified rest metadata, recovery advice, new A/B/C sequence. Schema 10 retained. Close all app windows and reopen to activate a waiting service worker; do not clear website data. Exercise illustrations remain static.
+- Browser, actual iPhone Safari, full backup restore, and offline transition remain release gates. This candidate is not a verified production release.
+- Training regression command: `node tests/training.test.cjs`.

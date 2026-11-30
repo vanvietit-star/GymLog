@@ -1,0 +1,22 @@
+'use strict';
+const fs=require('node:fs');const path=require('node:path');const assert=require('node:assert/strict');
+
+function runTrainingTests(api, expect) {
+const {PLANS,LIB,Training,fromCatalog,totalSets,doneSets,volume,workoutSnapshot,setState,getState,bestPrevious,progressSeries}=api;
+let n=0;const test=(name,fn)=>{try{fn();n++;}catch(e){throw Error(name+': '+e.message)}};
+const eq=(a,b)=>expect(JSON.stringify(a)===JSON.stringify(b),JSON.stringify(a)+' != '+JSON.stringify(b));
+const blank=()=>({settings:{},workouts:[],draft:null,timerUntil:0});
+test('A B C exact',()=>{eq(PLANS.A.ids,['chest-machine','lat-pulldown','leg-press','lateral-raise','leg-curl','plank']);eq(PLANS.B.ids,['incline-db','rdl','chest-row','goblet-squat','db-shoulder','calf']);eq(PLANS.C.ids,['machine-shoulder','cable-row','leg-press','pec-deck','leg-curl','dead-bug']);eq(Object.keys(LIB).length,24);expect(!!LIB.triceps,'triceps retained')});
+test('beginner totals',()=>{for(const p of Object.values(PLANS)){for(const level of [12,13,14,15]){const cfg={enabled:true,phase:level===12?1:2,level};eq(p.ids.reduce((s,id)=>s+Training.count(id,p.ids,LIB,cfg),0),level)}eq(p.ids.reduce((s,id)=>s+Training.count(id,p.ids,LIB,{enabled:false}),0),15)}});
+test('settings default and no auto progression',()=>{eq(Training.config(blank()),{enabled:true,phase:1,level:12});let s=blank();s.workouts=[{id:'old',planId:'A'}];eq(Training.config(s).enabled,false);s.settings.training={enabled:true,phase:1,level:12};eq(Training.config(s).level,12)});
+test('qualification requires actual full work',()=>{const cfg={enabled:true,phase:1,level:12};const w={planId:'A',trainingSnapshot:{...cfg,target:12},exercises:PLANS.A.ids.map(id=>({id,sets:[{d:true},{d:true},{kind:'warmup',d:true}]}))};eq(Training.qualifies(w,cfg),true);w.exercises[0].sets[0].d=false;eq(Training.qualifies(w,cfg),false);eq(Training.eligible({workouts:Array(6).fill(w)},cfg),false);w.exercises[0].sets[0].d=true;eq(Training.eligible({workouts:Array.from({length:6},(_,i)=>({...w,id:String(i)}))},cfg),true)});
+test('progression stages',()=>{let c={enabled:true,phase:1,level:12};for(const expected of [[2,13],[2,14],[2,15],[3,15]]){c=Training.advance(c);eq([c.phase,c.level],expected)}});
+test('warmup excluded from totals and volume',()=>{const d={exercises:[{sets:[{w:100,r:10,d:true,kind:'warmup'},{w:10,r:8,d:true},{w:12,r:9,d:false,kind:'working'}]}]};eq(totalSets(d),2);eq(doneSets(d),1);eq(volume(d),80)});
+test('warmup excluded from progression history',()=>{setState({...blank(),workouts:[{date:'2026-01-01',planId:'A',exercises:[{id:'chest-machine',name:'Chest Press Machine',sets:[{kind:'warmup',w:100,r:10,d:true},{w:10,r:8,d:true}]}]}]});eq(bestPrevious('chest-machine','Chest Press Machine').map(x=>x.w),[10]);eq(progressSeries().get('chest-machine').items[0].sets.length,1)});
+test('rest metadata',()=>{eq(LIB.rdl.rest,180);eq(LIB.plank.rest,60);eq(LIB['dead-bug'].rest,60);eq(LIB['leg-press'].rest,150)});
+test('snapshot retains metadata and completed warmups',()=>{const s=blank();s.draft={id:'d',planId:'A',planName:'A',startedAt:Date.now()-1000,trainingSnapshot:{enabled:true,phase:1,level:12,target:12},exercises:[{id:'x',sets:[{kind:'warmup',w:1,r:5,d:true},{kind:'working',w:2,r:6,d:true},{w:3,r:7,d:false}]}]};setState(s);const w=workoutSnapshot();eq(w.trainingSnapshot.target,12);eq(w.exercises[0].sets.length,2);expect(w.endedAt>=s.draft.startedAt,'endedAt');eq(getState().draft.exercises[0].sets.length,3)});
+test('schedule never blocks and handles cross-midnight',()=>{const now=new Date(2026,11,1,10).getTime();const day=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};const record=h=>({date:day(now-(h+1)*3600000),endedAt:now-h*3600000,startedAt:now-(h+1)*3600000});eq(Training.recovery([],now).ready,true);eq(Training.recovery([record(1)],now).ready,false);eq(Training.recovery([record(49)],now).ready,true);eq(Training.recovery([record(9)],now).next,now+39*3600000)});
+return n;
+}
+
+const root=path.join(__dirname,'..');const read=p=>fs.readFileSync(path.join(root,p),'utf8');const app=read('app.js');const api=new Function(read('training.js')+'\n'+app.slice(0,app.indexOf("$('#app').addEventListener('input'"))+'\nreturn {PLANS,LIB,Training,fromCatalog,totalSets,doneSets,volume,workoutSnapshot,bestPrevious,progressSeries,setState:s=>S=s,getState:()=>S};')();console.log(runTrainingTests(api,(x,m)=>assert.ok(x,m))+' training tests passed');
