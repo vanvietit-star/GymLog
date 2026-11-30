@@ -12,3 +12,9 @@ Development branch only. Do not deploy over the production origin or app data wi
 
 ## Tests performed
 Node --check for all JS; Chromium in-memory with mock storage: two modes, gym draft, guide scroll and close, quick-entry new and edit including metadata, statistics, 20 viewport checks at 320/375/390/430px. No uncaught page errors in tested flows. Actual HTTP access is blocked by the test environment. Real IndexedDB, photo backup/restore, service worker offline reload, PDF print, and iPhone Safari/PWA require additional testing. Multi-stage gym animation is outstanding. This is not a production release.
+
+## v11.1 Visual Upgrade
+- Two original manga WebP artworks, stored locally and precached; text remains accessible HTML.
+- Mode-specific 360 ms entry swipe, reduced-motion respected.
+- Scoped cache lookup and versioned UI assets. No changes to app.js, storage.js, legacy.js, journal logic or IndexedDB.
+- Exercise motion remains outside this update.
