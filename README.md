@@ -23,3 +23,5 @@ Node --check for all JS; Chromium in-memory with mock storage: two modes, gym dr
 - Beginner progression, separate warm-up sets, unified rest metadata, recovery advice, new A/B/C sequence. Schema 10 retained. Close all app windows and reopen to activate a waiting service worker; do not clear website data. Exercise illustrations remain static.
 - Browser, actual iPhone Safari, full backup restore, and offline transition remain release gates. This candidate is not a verified production release.
 - Training regression command: `node tests/training.test.cjs`.
+
+- Training regression: `node tests/training.test.cjs` and `node tests/training.integration.cjs` (mock state, not browser tests). Rollback to v11.1 after recording v11.2 warm-ups can include those warm-ups in old-version statistics; keep a pre-update ZIP.
