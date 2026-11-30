@@ -1,17 +1,14 @@
-# Gym Log Anime Edition — Preview 2
+# Gym Log Anime v11 — Dual Mode development snapshot
 
-Deploy **to the same isolated preview origin as Preview 1**, not to the production GitHub Pages origin. The database and manifest ID remain unchanged, so the preview data can be reused if the origin is unchanged. Export a ZIP backup first. Production stays untouched.
+Development branch only. Do not deploy over the production origin or app data without a backup and explicit approval. Deploy the contents at the root of a separate HTTPS origin; a different path on the same origin is not isolated IndexedDB storage.
 
-## Deploy
-Upload this ZIP (index.html at root) as static assets to the existing preview deployment. No build command, CDN or external runtime. The `sw.js` cache key is `gym-v10-anime-preview-2`; all app shell assets are local. Close/reopen the preview after deployment, and verify `GYM LOG 02 / PREVIEW` appears. Do not clear site data to update the app.
+## Implemented
+- Two entry modes, distinct navigation, shooting journal overview, entry, archive, statistics, gallery, safety checklist, glossary and coach notes.
+- Optional range, discipline, duration and cost fields saved in existing v10 shooting records. Storage.js and legacy.js are unchanged; v10 schema retained. Grouped statistics exclude unknown scoring systems.
+- Existing quick/series entry and photo routines retained. Fixed unnecessary quick-entry re-render when changing number of shots.
+- Browser A4 landscape print layout for private German Schießbuch. On supported browsers, choose Save as PDF in print dialog; not a certified record.
+- Explicit cache completeness check, persistent-storage request, seven-day backup reminder. Storage permission and actual offline behavior depend on browser. No external runtime.
+- Guide close button fixed outside scroll body. Previous two-pose cross-fade is disabled: keep distinct static illustrations until multi-stage exercise animation can be validated for each device and motion. No claim of clinically or professionally validated exercise illustrations.
 
-## Presentation rewrite
-- `ui-v2.js`: new view layer — mission dashboard, focused exercise workspace with full list toggle, training HUD, archive, analysis, grouped journal form, dedicated weight entry and backups. Reuses original data-action contracts and calculations.
-- `anime.css`: replacement theme with explicit grid sizing, non-wrapping 104px weight save button at 390px, diagonal design, halftone and new navigation.
-- `motion.js`: selected Sakuga core drawing primitives and Anime.js v4.5.0 underdamped spring solver, adapted into a local bounded canvas/WAAPI implementation (not full upstream runtime). No Japanese lettering or sound. Effects after confirmed state changes; reduced motion supported. MIT notices retained.
-- `app.js`, `storage.js`, `legacy.js`, `styles.css` are byte-for-byte the Preview 1 originals. No data/schema or business-logic change.
-
-## Verification
-- Node syntax checks for all JS.
-- Chromium in-memory UI at 320/375/390/430px: all five tabs, no horizontal overflow, exercise selection, all/one view, tick and finish, save weight, journal save and mode switching, sample v9 migration, reduced-motion behavior. No uncaught page errors in exercised flows. Tick canvas visible after actual click.
-- Browser storage was simulated in these UI tests. Actual IndexedDB persistence, service worker offline reload and Safari/iPhone standalone still require device testing; the environment blocks local HTTP navigation.
+## Tests performed
+Node --check for all JS; Chromium in-memory with mock storage: two modes, gym draft, guide scroll and close, quick-entry new and edit including metadata, statistics, 20 viewport checks at 320/375/390/430px. No uncaught page errors in tested flows. Actual HTTP access is blocked by the test environment. Real IndexedDB, photo backup/restore, service worker offline reload, PDF print, and iPhone Safari/PWA require additional testing. Multi-stage gym animation is outstanding. This is not a production release.
