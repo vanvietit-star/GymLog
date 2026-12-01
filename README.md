@@ -31,3 +31,7 @@ Node --check for all JS; Chromium in-memory with mock storage: two modes, gym dr
 - Four device-local effect levels: Overdrive (default), Balanced, Light, Off. System reduced motion and hidden tabs suppress decorative effects. Preference lives in localStorage, not workout backup.
 - Gym: stronger set/PR visuals, exercise completion impact, workout summary in History after successful save, rest timer ring and expiry notification, card and guide transitions. No rapid full-screen flashes. Shooting journal: neutral navigation/scan and save feedback only; no new score effects.
 - Update cache to dev-4, 49 assets. Close all app windows and reopen online; do not delete browser data. Tests: node tests/sakuga.test.cjs, node tests/training.test.cjs, node tests/training.integration.cjs. Device FPS and Safari offline behavior require real-device checks. Rollback baseline: 1bbf5876d75a36e53c7d259b43c18e6319df9703.
+
+## v11.3.1 — Compact home
+- Menu contains only Gym and Shooting doors, plus one settings icon. Backup, storage checks and Sakuga levels live in a dedicated settings screen; weight tab links to the same screen. Back returns to the main menu; restoring data retains the original restore behavior. Drafts and stored data are untouched by navigation. Cache dev-5, 49 assets.
+- Regression: `node tests/settings.test.cjs`.

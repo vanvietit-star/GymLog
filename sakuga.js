@@ -69,7 +69,7 @@ if(typeof window!=='undefined'&&typeof document!=='undefined')(()=>{
  function settings(){
   const host=root.querySelector('.v11-settings');if(!host||host.querySelector('.sakuga-settings'))return;
   const section=document.createElement('section');section.className='sakuga-settings';
-  section.innerHTML='<h3>SAKUGA EFFECTS / 11.3</h3><div class="sakuga-levels" role="group" aria-label="Mức hiệu ứng">'+Object.keys(labels).map(v=>'<button type="button" class="btn-small btn-ghost" data-sakuga-level="'+v+'" aria-pressed="'+(v===level)+'">'+labels[v]+'</button>').join('')+'</div><p class="tiny sakuga-description"></p><p class="tiny">Cài đặt hiệu ứng lưu riêng trên thiết bị. Tôn trọng Reduce Motion của iOS.</p>';
+  section.innerHTML='<h3>SAKUGA EFFECTS / 11.3.1</h3><div class="sakuga-levels" role="group" aria-label="Mức hiệu ứng">'+Object.keys(labels).map(v=>'<button type="button" class="btn-small btn-ghost" data-sakuga-level="'+v+'" aria-pressed="'+(v===level)+'">'+labels[v]+'</button>').join('')+'</div><p class="tiny sakuga-description"></p><p class="tiny">Cài đặt hiệu ứng lưu riêng trên thiết bị. Tôn trọng Reduce Motion của iOS.</p>';
   host.append(section);refreshSettings(section);
  }
  function refreshSettings(section){
@@ -86,7 +86,7 @@ if(typeof window!=='undefined'&&typeof document!=='undefined')(()=>{
   burst(el,true);
  }
  const oldRender=render;
- render=function(){const result=oldRender.apply(this,arguments);try{if(!S)return result;apply();settings();const next=ui.tab+':'+(ui.tab==='shoot'?ui.shootPage||'overview':'')+':'+!!ui.working;if(next!==page){clear();page=next;entrance()}}catch(_){}return result};
+ render=function(){const result=oldRender.apply(this,arguments);try{if(!S)return result;apply();settings();const next=ui.tab+':'+(ui.tab==='menu'?(ui.menuSettings?'settings':'doors'):ui.tab==='shoot'?ui.shootPage||'overview':'')+':'+!!ui.working;if(next!==page){clear();page=next;entrance()}}catch(_){}return result};
  const oldDraw=drawTimer;
  drawTimer=function(){
   const result=oldDraw.apply(this,arguments);
@@ -136,5 +136,5 @@ if(typeof window!=='undefined'&&typeof document!=='undefined')(()=>{
  const onReduce=()=>{if(reduce.matches)clear();const section=root.querySelector('.sakuga-settings');if(section)refreshSettings(section)};
  if(reduce.addEventListener)reduce.addEventListener('change',onReduce);else reduce.addListener?.(onReduce);
  window.Sakuga=Object.freeze({level:()=>level,enabled,legacyAllowed,clear});
- apply();if(typeof S!=='undefined'&&S){settings();page=ui.tab+':'+(ui.tab==='shoot'?ui.shootPage||'overview':'')+':'+!!ui.working}
+ apply();if(typeof S!=='undefined'&&S){settings();page=ui.tab+':'+(ui.tab==='menu'?(ui.menuSettings?'settings':'doors'):ui.tab==='shoot'?ui.shootPage||'overview':'')+':'+!!ui.working}
 })();
