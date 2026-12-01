@@ -35,3 +35,7 @@ Node --check for all JS; Chromium in-memory with mock storage: two modes, gym dr
 ## v11.3.1 — Compact home
 - Menu contains only Gym and Shooting doors, plus one settings icon. Backup, storage checks and Sakuga levels live in a dedicated settings screen; weight tab links to the same screen. Back returns to the main menu; restoring data retains the original restore behavior. Drafts and stored data are untouched by navigation. Cache dev-5, 49 assets.
 - Regression: `node tests/settings.test.cjs`.
+
+## v11.3.2 — Full-height launcher
+- Compact header, equal-height Gym and Shooting doors filling the safe viewport, original artwork preserved with revised crop and readable overlay. Landscape places doors side by side. Settings and training screens unchanged. Cache dev-6; 49 assets.
+- Static layout contract: `node tests/home-layout.test.cjs`.
