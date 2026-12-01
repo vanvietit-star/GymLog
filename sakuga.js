@@ -92,7 +92,7 @@ if(typeof window!=='undefined'&&typeof document!=='undefined')(()=>{
   const result=oldDraw.apply(this,arguments);
   try{
    const current=Number(S?.timerUntil)||0,now=Date.now(),remaining=Math.max(0,Math.ceil((current-now)/1000));
-   if(current!==previousDeadline&&current>0)maxRemaining=Math.max(remaining,previousDeadline?maxRemaining:0);
+   if(current!==previousDeadline&&current>0)maxRemaining=suppressTimer?Math.max(remaining,maxRemaining):remaining;
    if(!suppressTimer&&wasVisible&&SakugaPolicy.expired(previousDeadline,current,now)&&enabled()&&modalEl.hidden){
     const fx=overlay('sakuga-rest-ready',900);if(fx){fx.innerHTML='<span>HẾT THỜI GIAN NGHỈ</span>'}
    }
@@ -112,10 +112,10 @@ if(typeof window!=='undefined'&&typeof document!=='undefined')(()=>{
   try{
    if(ui.failure)return result;
    if(action==='toggle-set'&&before?.working&&!before.done&&!before.complete){
-    const ex=S?.draft?.exercises?.[i];if(ex?.sets?.[j]?.d&&SakugaPolicy.complete(ex.sets)){
-     const card=root.querySelector('[data-exercise-index="'+i+'"]');burst(card,true);
+    const ex=S?.draft?.exercises?.[i];const card=root.querySelector('[data-exercise-index="'+i+'"]');if(ex?.sets?.[j]?.d&&SakugaPolicy.complete(ex.sets)){
+     burst(card,true);
      const tag=card?.querySelector('.exercise-tag');anim(tag,[{transform:'scale(.94)'},{transform:'scale(1.04)',offset:.4},{transform:'none'}],300);
-    }
+    }else if(ex?.sets?.[j]?.d&&heavy()&&modalEl.hidden){anim(card,[{transform:'translateX(0)'},{transform:'translateX(-2px)',offset:.22},{transform:'translateX(2px)',offset:.48},{transform:'none'}],210)}
    }else if(action==='finish-workout'&&draftId&&!S.draft){const w=S.workouts.find(x=>x.id===draftId);if(w)victory(w)}
   }catch(_){}return result;
  };
