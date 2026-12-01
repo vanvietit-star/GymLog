@@ -25,3 +25,9 @@ Node --check for all JS; Chromium in-memory with mock storage: two modes, gym dr
 - Training regression command: `node tests/training.test.cjs`.
 
 - Training regression: `node tests/training.test.cjs` and `node tests/training.integration.cjs` (mock state, not browser tests). Rollback to v11.1 after recording v11.2 warm-ups can include those warm-ups in old-version statistics; keep a pre-update ZIP.
+
+## v11.3 Sakuga Effects Update
+- Presentation-only layer; existing training plans, workout history, IndexedDB, backup format and personal journal logic unchanged. No video files or network dependencies added.
+- Four device-local effect levels: Overdrive (default), Balanced, Light, Off. System reduced motion and hidden tabs suppress decorative effects. Preference lives in localStorage, not workout backup.
+- Gym: stronger set/PR visuals, exercise completion impact, workout summary in History after successful save, rest timer ring and expiry notification, card and guide transitions. No rapid full-screen flashes. Shooting journal: neutral navigation/scan and save feedback only; no new score effects.
+- Update cache to dev-4, 49 assets. Close all app windows and reopen online; do not delete browser data. Tests: node tests/sakuga.test.cjs, node tests/training.test.cjs, node tests/training.integration.cjs. Device FPS and Safari offline behavior require real-device checks. Rollback baseline: 1bbf5876d75a36e53c7d259b43c18e6319df9703.
