@@ -21,3 +21,7 @@ body[data-v11-mode=menu] #app[data-anime-tab=menu] .v11-door strong{font-size:cl
 body[data-v11-mode=menu] #app[data-anime-tab=menu] .v11-door small{font-size:clamp(10px,2.7vw,12px);line-height:1.35}
 @media (max-width:360px){body[data-v11-mode=menu] #app[data-anime-tab=menu] .v11-door{padding:12px}.v11-menu-head .v11-menu-top>small{letter-spacing:.09em}}
 @media (orientation:landscape) and (min-width:650px){body[data-v11-mode=menu] #app[data-anime-tab=menu]{max-width:1000px}body[data-v11-mode=menu] #app[data-anime-tab=menu] .v11-doors{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(180px,1fr)}}
+
+/* Shooting journal banner inherits the shooting palette. */
+body[data-v11-mode=shooting] .journal-form>.card-row{background:var(--blue);color:#101317;border-left-color:#dbe4ef}
+body[data-v11-mode=shooting] .journal-form>.card-row .sub{color:#24313e}

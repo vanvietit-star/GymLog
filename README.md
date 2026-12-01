@@ -39,3 +39,10 @@ Node --check for all JS; Chromium in-memory with mock storage: two modes, gym dr
 ## v11.3.2 — Full-height launcher
 - Compact header, equal-height Gym and Shooting doors filling the safe viewport, original artwork preserved with revised crop and readable overlay. Landscape places doors side by side. Settings and training screens unchanged. Cache dev-6; 49 assets.
 - Static layout contract: `node tests/home-layout.test.cjs`.
+
+## v11.3.3 — Cache and backup maintenance
+- Current cache: gym-v11-dev-7; 49 entries, versioned JS/CSS use ?v=11.3.3. Offline check discovers the cache by prefix and controller scope rather than a hardcoded revision. The Shooting journal header uses its blue-silver palette.
+- Merge preserves current draft, settings, lastBackup and existing IDs; only if current settings.training is missing or null and the imported state has it, copy that training configuration. Other imported settings are ignored. Replace behavior is unchanged.
+- After the first successful state write per page session, request persistent storage once, silently, without blocking the write or changing the UI. The manual settings button remains available; browser approval is not guaranteed.
+- Syntax check (from repo root): `find . -name '*.js' -not -path './.git/*' -exec node --check {} \;`. Run all six tests: `for f in tests/*.cjs; do node "$f" || exit 1; done`. New asset test: `node tests/sw-assets.test.cjs`.
+- iPhone release checks: update online without clearing website data; confirm 49/49 cache; airplane-mode close/reopen and navigation; ZIP/JSON merge with/without existing training settings, replace only after a safety backup; verify persistent-storage status and manual request.

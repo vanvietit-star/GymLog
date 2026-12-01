@@ -1,0 +1,27 @@
+'use strict';
+const fs=require('node:fs');
+const path=require('node:path');
+const assert=require('node:assert/strict');
+const root=path.join(__dirname,'..');
+const read=p=>fs.readFileSync(path.join(root,p),'utf8');
+const sw=read('sw.js'),html=read('index.html');
+const match=sw.match(/\bconst\s+ASSETS\s*=\s*(\[[\s\S]*?\])\s*;/);
+assert.ok(match,'ASSETS array not found');
+const assets=JSON.parse(match[1].replace(/'/g,'"'));
+assert.ok(Array.isArray(assets)&&assets.length>0&&assets.every(a=>typeof a==='string'&&a.startsWith('./')),'Invalid asset list');
+const listed=new Set(assets);
+assert.equal(listed.size,assets.length,'Duplicate asset');
+const clean=a=>a.split('?')[0];
+const paths=new Set(assets.map(clean));
+for(const a of assets)assert.ok(fs.existsSync(path.resolve(root,clean(a))),`Missing asset: ${a}`);
+const refs=[...html.matchAll(/\b(?:src|href)\s*=\s*["'](\.\/[^"']+)["']/gi)].map(m=>m[1]);
+assert.ok(refs.length>0,'No local HTML references');
+for(const ref of refs)assert.ok(listed.has(ref),`HTML reference not cached: ${ref}`);
+function guides(dir){for(const e of fs.readdirSync(path.join(root,dir),{withFileTypes:true})){const p=dir+'/'+e.name;if(e.isDirectory())guides(p);else assert.ok(paths.has('./'+p),`Guide not cached: ${p}`);}}
+guides('guides');
+const htmlVersions=[...html.matchAll(/\?v=([^"'&\s<>]+)/g)].map(m=>m[1]);
+const assetVersions=assets.flatMap(a=>[...a.matchAll(/\?v=([^&\s]+)/g)].map(m=>m[1]));
+assert.ok(htmlVersions.length>0&&assetVersions.length>0,'Missing cache-busting versions');
+assert.equal(new Set([...htmlVersions,...assetVersions]).size,1,'HTML and ASSETS versions differ');
+for(const a of [...refs,...assets])if(/\.(?:js|css)$/.test(clean(a))&&clean(a)!=='./sw.js')assert.ok(/\?v=/.test(a),`Unversioned JS/CSS: ${a}`);
+console.log(`SW assets: ${assets.length} entries, ${refs.length} HTML references, all guides and v=${htmlVersions[0]} verified`);
