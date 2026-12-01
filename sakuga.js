@@ -1,7 +1,7 @@
 /* Gym Log 11.3 — presentation only. Preferences are device-local. */
 const SakugaPolicy=(()=>{
  const levels=['off','light','balanced','overdrive'];
- const mode=v=>levels.includes(v)?v:'overdrive';
+ const mode=v=>levels.includes(v)?v:'balanced';
  const enabled=(v,reduced,hidden)=>mode(v)!=='off'&&!reduced&&!hidden;
  const complete=sets=>{const work=(sets||[]).filter(s=>s.kind!=='warmup');return work.length>0&&work.every(s=>s.d)};
  const expired=(previous,current,now)=>previous>0&&current===0&&previous<=now;
@@ -14,7 +14,7 @@ if(typeof window!=='undefined'&&typeof document!=='undefined')(()=>{
  const root=document.getElementById('app'),dock=document.getElementById('rest-dock'),modalEl=document.getElementById('modal');
  if(!root||!dock||!modalEl)return;
  const key='gymlog-sakuga-level-v1',reduce=matchMedia('(prefers-reduced-motion: reduce)');
- const read=()=>{try{return SakugaPolicy.mode(localStorage.getItem(key))}catch(_){return 'overdrive'}};
+ const read=()=>{try{return SakugaPolicy.mode(localStorage.getItem(key))}catch(_){return 'balanced'}};
  let level=read(),page='',previousDeadline=0,maxRemaining=0,wasVisible=false,suppressTimer=0;
  const running=new Set(),overlays=new Set(),cleanupTimers=new Map();
  const enabled=()=>SakugaPolicy.enabled(level,reduce.matches,document.hidden);
@@ -69,7 +69,7 @@ if(typeof window!=='undefined'&&typeof document!=='undefined')(()=>{
  function settings(){
   const host=root.querySelector('.v11-settings');if(!host||host.querySelector('.sakuga-settings'))return;
   const section=document.createElement('section');section.className='sakuga-settings';
-  section.innerHTML='<h3>SAKUGA EFFECTS / 11.3.3</h3><div class="sakuga-levels" role="group" aria-label="Mức hiệu ứng">'+Object.keys(labels).map(v=>'<button type="button" class="btn-small btn-ghost" data-sakuga-level="'+v+'" aria-pressed="'+(v===level)+'">'+labels[v]+'</button>').join('')+'</div><p class="tiny sakuga-description"></p><p class="tiny">Cài đặt hiệu ứng lưu riêng trên thiết bị. Tôn trọng Reduce Motion của iOS.</p>';
+  section.innerHTML='<h3>SAKUGA EFFECTS / 11.3.4</h3><div class="sakuga-levels" role="group" aria-label="Mức hiệu ứng">'+Object.keys(labels).map(v=>'<button type="button" class="btn-small btn-ghost" data-sakuga-level="'+v+'" aria-pressed="'+(v===level)+'">'+labels[v]+'</button>').join('')+'</div><p class="tiny sakuga-description"></p><p class="tiny">Cài đặt hiệu ứng lưu riêng trên thiết bị. Tôn trọng Reduce Motion của iOS.</p>';
   host.append(section);refreshSettings(section);
  }
  function refreshSettings(section){

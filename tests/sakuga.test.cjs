@@ -1,8 +1,8 @@
 /* Sakuga visual-policy regression tests. No DOM/browser claims. */
 function run(policy,assert){
  let n=0;const check=(v,m)=>{assert(v,m);n++};
- check(policy.mode(null)==='overdrive','default overdrive');
- check(policy.mode('bogus')==='overdrive','invalid mode fallback');
+ check(policy.mode(null)==='balanced','default balanced');
+ check(policy.mode('bogus')==='balanced','invalid mode fallback');
  for(const m of ['off','light','balanced','overdrive'])check(policy.mode(m)===m,'valid mode '+m);
  check(!policy.enabled('off',false,false),'off suppresses motion');
  check(!policy.enabled('overdrive',true,false),'OS reduced motion wins');

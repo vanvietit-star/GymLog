@@ -17,5 +17,8 @@ let before=JSON.stringify(s.draft),timer=s.timerUntil;api.setSave(false);await a
 api.setSave(true);await api.finishWorkout();assert(!s.draft&&s.workouts.length===1&&api.nextPlan()==="B","finish and next plan");assert(s.workouts[0].exercises[0].sets.length===2,"saved completed sets");assert(!api.Training.qualifies(s.workouts[0],s.settings.training),"partial not eligible");
 api.startWorkout("B");before=JSON.stringify(s.draft);await api.act({dataset:{action:"training-toggle"}});assert(JSON.stringify(s.draft)===before&&s.settings.training.enabled,"toggle blocked during draft");
 api.setSave(false);await api.act({dataset:{action:"cancel-workout"}});assert(JSON.stringify(s.draft)===before,"cancel rollback");
-return 12;};
+const oldHistory={id:'old-log',date:'2026-10-10',planId:'A',exercises:[{id:'plank',sets:[{d:true,r:30,w:0}]}]};
+const oldDraft={id:'old-draft',planId:'A',planName:'Full Body A',startedAt:Date.now(),exercises:['chest-machine','lat-pulldown','leg-press','lateral-raise','leg-curl','plank'].map(id=>({id,sets:[{d:false,kind:'working'},{d:false,kind:'working'}]}))};
+api.setState({...blank(),draft:oldDraft,workouts:[oldHistory]});const frozen=JSON.stringify(api.getState());api.startWorkout('C');assert.equal(JSON.stringify(api.getState()),frozen,'old draft and old history remain untouched on resume');
+return 13;};
 integrate(training,app).then(n=>console.log(n+' mock integration checks passed')).catch(e=>{console.error(e);process.exitCode=1});
