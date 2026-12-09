@@ -65,11 +65,11 @@ if(typeof window!=='undefined'&&typeof document!=='undefined')(()=>{
   if(line&&typeof line.getTotalLength==='function'){try{const len=line.getTotalLength();if(len>0)anim(line,[{strokeDasharray:len+' '+len,strokeDashoffset:len},{strokeDasharray:len+' '+len,strokeDashoffset:0}],600)}catch(_){}}
  }
  const labels={off:'Off',light:'Light',balanced:'Balanced',overdrive:'Overdrive'};
- const descriptions={off:'Tắt hiệu ứng trang trí.',light:'Chuyển cảnh nhẹ, không hiệu ứng nổ.',balanced:'Chuyển cảnh và hiệu ứng vừa phải.',overdrive:'Sakuga mạnh, sóng xung kích và rung thẻ.'};
+ const descriptions={off:'Tắt hiệu ứng trang trí.',light:'Chuyển cảnh nhẹ, không hiệu ứng nổ.',balanced:'Chuyển cảnh và hiệu ứng vừa phải.',overdrive:'Hiệu ứng mạnh, sóng xung kích và rung thẻ.'};
  function settings(){
   const host=root.querySelector('.v11-settings');if(!host||host.querySelector('.sakuga-settings'))return;
   const section=document.createElement('section');section.className='sakuga-settings';
-  section.innerHTML='<h3>SAKUGA EFFECTS / 11.3.4</h3><div class="sakuga-levels" role="group" aria-label="Mức hiệu ứng">'+Object.keys(labels).map(v=>'<button type="button" class="btn-small btn-ghost" data-sakuga-level="'+v+'" aria-pressed="'+(v===level)+'">'+labels[v]+'</button>').join('')+'</div><p class="tiny sakuga-description"></p><p class="tiny">Cài đặt hiệu ứng lưu riêng trên thiết bị. Tôn trọng Reduce Motion của iOS.</p>';
+  section.innerHTML='<h3>VIETNE EFFECTS / 11.3.5</h3><div class="sakuga-levels" role="group" aria-label="Mức hiệu ứng">'+Object.keys(labels).map(v=>'<button type="button" class="btn-small btn-ghost" data-sakuga-level="'+v+'" aria-pressed="'+(v===level)+'">'+labels[v]+'</button>').join('')+'</div><p class="tiny sakuga-description"></p><p class="tiny">Cài đặt hiệu ứng lưu riêng trên thiết bị. Tôn trọng Reduce Motion của iOS.</p>';
   host.append(section);refreshSettings(section);
  }
  function refreshSettings(section){

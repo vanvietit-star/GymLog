@@ -1,0 +1,17 @@
+'use strict';
+const assert=require('node:assert/strict');
+const V=require('../video-storage.js');
+assert.ok(V.validId('chest-machine'));
+assert.ok(!V.validId('../x'));
+assert.ok(V.validate({name:'clip.MP4',type:'video/mp4',size:1024}));
+assert.ok(V.validate({name:'clip.mp4',type:'',size:1024}));
+assert.throws(()=>V.validate({name:'clip.mov',type:'video/quicktime',size:10}));
+assert.throws(()=>V.validate({name:'clip.mp4',type:'text/html',size:10}));
+assert.throws(()=>V.validate({name:'clip.mp4',type:'video/mp4',size:0}));
+assert.throws(()=>V.validate({name:'clip.mp4',type:'video/mp4',size:V.MAX_FILE+1}));
+const rows=[{id:'a',size:V.MAX_TOTAL-100},{id:'b',size:100}];
+assert.ok(V.fits(rows,'b',100));
+assert.ok(!V.fits(rows,'b',101));
+assert.ok(V.fits(rows,'a',V.MAX_TOTAL-100));
+assert.ok(!V.fits(rows,'c',1));
+console.log('Personal video policy: 12 checks passed');
