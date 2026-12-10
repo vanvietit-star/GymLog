@@ -69,3 +69,10 @@ Node --check for all JS; Chromium in-memory with mock storage: two modes, gym dr
 - Seven-day muscle sets versus current A/B/C phase reference (not a retrospective target). Equal-length prior-period comparisons. Exercise variants with incompatible units are separated; unknown legacy units are not ranked by load. No invented RIR/recovery or hypertrophy scores.
 - Video library stays at 24 exercises. Workout schema, training engine, existing videos, shooting, backups and app identity unchanged. Removed visible Preview branding; PWA name Gym Log VIETNE. Existing home icon name may not update automatically.
 - 55 cached assets; rollback 2201fc3dd8ffc8ff23b6d5b967e9eabd278f00f7. iPhone offline and real browser QA still required. Do not clear site data.
+
+## v11.4.1 — Smart Input
+
+- New drafts and catalog swaps prefill completed working-set loads from the latest matching exercise ID and unit; no auto-fill on resumed drafts. Mixed loads use the last planned number of recorded sets. Reps remain blank and sets unchecked. Warm-ups excluded.
+- Optional per-exercise equipment increment in existing settings; same-load full target sets at top reps, matching target range and outside Beginner Phase 1 allow a suggested increase, capped at 10%; no automatic increase without a configured increment. Actual RIR and technique are not recorded, so verify manually. Explicit apply actions affect unchecked working sets only, with confirmation before replacing entered weights.
+- Decimal text input with decimal keyboard accepts dot or comma; strict numeric validation and normalized snapshots preserve decimals, including history editing and body weight. No IndexedDB, backup format, video or training rules changes. Optional settings travel in full backup; merge retains current settings as before.
+- Cache gym-v11-dev-11; 55 assets. No FitX integration.

@@ -1,0 +1,21 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+async function run(training,app){
+const prefix=app.slice(0,app.indexOf("$('#app').addEventListener('input'"));
+const api=new Function("Storage","window","scrollTo","confirm","prompt","G",training+"\n"+prefix+"\nlet save=true;persist=async()=>save;render=()=>{};notify=()=>{};return {smartNumber,smartKg,smartSuggestion,smartFillNew,smartPrevious,smartControls,readNumber,validateSet,fromCatalog,startWorkout,workoutSnapshot,act,finishWorkout,setState:s=>S=s,getState:()=>S,setSave:v=>save=v,viewWorkout};")({uid:()=>String(Math.random())},{scrollY:0,scrollTo(){}},()=>{},()=>true,()=>"60",{});
+let n=0;const eq=(a,b,m)=>{assert.deepEqual(a,b,m);n++};
+const blank=()=>({version:10,settings:{training:{enabled:true,phase:1,level:12}},workouts:[],shooting:[],weights:[],draft:null,timerUntil:0});
+const s=(w,r,kind="working",d=true)=>({w,r,kind,d}),ex=(id,unit,reps,sets,targetWorking=2)=>({id,unit,reps,sets,targetWorking});
+const actual=blank(),today=new Date(),date=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');
+actual.workouts=[{date,id:"fixture",planId:"A",exercises:[ex("chest-machine","kg","8-12",[s(15,9),s(22.5,9),s(27.5,11)]),ex("lat-pulldown","kg","8-12",[s(15,8,"warmup"),s(40,9),s(40,9)]),ex("leg-press","kg","10-12",[s(20,8,"warmup"),s(60,12),s(60,11)]),ex("lateral-raise","kg mỗi tay","12-20",[s(1,8,"warmup"),s(3,14),s(3,13),s(3,12)]),ex("triceps","kg","10-15",[s(8,5,"warmup"),s(15,11),s(15,9)]),ex("biceps","kg mỗi tay","10-15",[s(7,11),s(7,10),s(7,9)])]}];
+for(const [raw,w] of [["12,5",12.5],["12.5",12.5],["7.25",7.25],["2,75",2.75],["57,8",57.8],["0",0]])eq(api.smartNumber(raw),w,raw);
+for(const raw of ["12..5","-5","1e2","0x20","12,","12 5","",null,true])eq(Number.isNaN(api.smartNumber(raw)),true,"reject "+raw);
+eq(Number.isNaN(api.readNumber("2,5",{integer:true})),true,"integer");
+api.setState(actual);const hist=JSON.stringify(actual.workouts);api.startWorkout("B");const d=actual.draft;eq(d.exercises.map(e=>e.sets.map(s=>s.w)),[["",""],["",""],["40","40"],["",""],["3","3"],["7","7"]],"fixture B");eq(d.exercises.every(e=>e.sets.every(z=>z.r===""&&!z.d)),true,"no completion");eq(JSON.stringify(actual.workouts),hist,"history intact");
+d.exercises[2].sets[0].w="12,5";d.exercises[2].sets[0].r="10";await api.act({dataset:{action:"toggle-set",i:"2",j:"0"}});eq(api.workoutSnapshot().exercises[2].sets[0].w,12.5,"decimal snapshot");const saved=JSON.stringify(actual);api.startWorkout("A");eq(JSON.stringify(actual),saved,"resume preserves");
+await api.act({dataset:{action:"smart-old",i:"2"}});eq(d.exercises[2].sets.map(s=>s.w),["12,5","40"],"completed protected");
+api.setSave(false);const before=JSON.stringify(actual);await api.finishWorkout();eq(JSON.stringify(actual),before,"failed save rollback");api.setSave(true);
+const strong=blank();strong.settings.training={enabled:false,phase:3,level:15};strong.settings.weightSteps={"lat-pulldown":2.5};strong.workouts=[{id:"s",date,exercises:[ex("lat-pulldown","kg","8-12",[s(30,12),s(30,12),s(30,12)],3)]}];api.setState(strong);const e=api.fromCatalog("lat-pulldown",3);eq(api.smartSuggestion(e).next,32.5,"increase");eq(api.smartFillNew(e).sets.map(s=>s.w),["32.5","32.5","32.5"],"prefill increased");strong.settings.training={enabled:true,phase:1,level:12};eq(api.smartSuggestion(e).next,null,"phase1");strong.settings.training.enabled=false;strong.settings.weightSteps["lat-pulldown"]=5;eq(api.smartSuggestion(e).next,null,"cap");strong.settings.weightSteps={};eq(api.smartSuggestion(e).next,null,"no config");strong.settings.weightSteps["lat-pulldown"]=2.5;strong.workouts[0].exercises[0].sets.pop();eq(api.smartSuggestion(e).next,null,"partial");eq(api.smartPrevious({...e,unit:"kg mỗi tay"}),null,"unit guard");eq(api.smartPrevious({...e,id:"other"}),null,"id guard");eq(api.smartControls(e,0).includes("Bước tạ"),true,"controls");
+return n;}
+if(require.main===module)run(fs.readFileSync(path.join(__dirname,'../training.js'),'utf8'),fs.readFileSync(path.join(__dirname,'../app.js'),'utf8')).then(n=>console.log(n+' smart input checks passed')).catch(e=>{console.error(e);process.exitCode=1});
+module.exports=run;
