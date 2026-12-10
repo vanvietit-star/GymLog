@@ -5,7 +5,7 @@ const original={render,home:viewHome,workout:viewWorkout,history:viewHistory,pro
 const parse=html=>{const t=document.createElement('template');t.innerHTML=html;return t.content;};
 const icons={home:'<path d="M3 10 12 3l9 7v10h-6v-7H9v7H3z"/>',history:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6h6"/>',progress:'<path d="m3 18 6-6 4 4 8-10M15 6h6v6"/>',shoot:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',weight:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7 10a5 5 0 0 1 10 0M12 10l2-3"/>'};
 const svg=(s)=>`<svg viewBox="0 0 24 24" aria-hidden="true">${s}</svg>`;
-const title=(n,name,subtitle)=>`<header class="m-head"><div class="m-top"><span>GYM LOG <b>11.3.5</b></span><span class="m-preview">PREVIEW</span></div><div class="m-title"><span class="m-page-no">${n}</span><h1>${ehtml(name)}</h1></div><div class="m-subtitle">${ehtml(subtitle)}</div></header>`;
+const title=(n,name,subtitle)=>`<header class="m-head"><div class="m-top"><span>GYM LOG <b>11.4.0</b></span><span class="m-preview">VIETNE</span></div><div class="m-title"><span class="m-page-no">${n}</span><h1>${ehtml(name)}</h1></div><div class="m-subtitle">${ehtml(subtitle)}</div></header>`;
 const heading=(n,name,right='')=>`<div class="m-heading"><span>${n}</span><h2>${ehtml(name)}</h2>${right}</div>`;
 const pad=n=>String(n).padStart(2,'0');
 const exerciseCount=key=>PLANS[key].ids.reduce((n,id)=>n+plannedCount(id,key),0);

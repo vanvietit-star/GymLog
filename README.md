@@ -63,3 +63,9 @@ Node --check for all JS; Chromium in-memory with mock storage: two modes, gym dr
 - Separate IndexedDB `gym-log-videos-v1` (v1), metadata and clips written atomically. Max 50 MiB per clip, 500 MiB total. H.264 MP4 recommended; metadata check is not a full codec guarantee.
 - Existing `gym-log-v10`, workout schema, backup/restore, plans and Shooting are unchanged. Videos are not in workout ZIP/JSON; retain originals in Files. Browser eviction/site-data removal can affect both databases.
 - Cache `gym-v11-dev-9`, 52 assets; close app windows and reopen online; never clear site data. Verify actual offline playback and persistence on iPhone. Rollback baseline: 4e5db45a2156aa75c72ba6393bb302baa27497bb.
+
+## v11.4.0 — VIETNE Analytics
+- Read-only local analytics for 7/30/90 days or all history: sessions, working sets, duration, comparable exercise performance, historical PR events, weekly goal streak, activity map, milestones, body weight and conservative training observations.
+- Seven-day muscle sets versus current A/B/C phase reference (not a retrospective target). Equal-length prior-period comparisons. Exercise variants with incompatible units are separated; unknown legacy units are not ranked by load. No invented RIR/recovery or hypertrophy scores.
+- Video library stays at 24 exercises. Workout schema, training engine, existing videos, shooting, backups and app identity unchanged. Removed visible Preview branding; PWA name Gym Log VIETNE. Existing home icon name may not update automatically.
+- 55 cached assets; rollback 2201fc3dd8ffc8ff23b6d5b967e9eabd278f00f7. iPhone offline and real browser QA still required. Do not clear site data.
