@@ -16,3 +16,14 @@
 
 /* Independent scrolling guide body; header never scrolls. */
 .modal-body:has(.guide3){padding:0;overflow:hidden;display:flex;flex-direction:column;max-height:85vh;max-height:85dvh}.guide3{display:flex;flex-direction:column;min-height:0;overflow:hidden}.guide3-head{position:relative;top:auto;margin:0;padding:14px 16px 12px;flex:none;background:#19181e;backdrop-filter:none}.guide3-body{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 16px calc(22px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+
+/* FitX reference cards only; non-FitX guides keep their existing layout. */
+.guide3 .fitx-guide-card{display:grid;gap:8px;padding:12px;background:#23252d;border:1px solid #4b515d;border-radius:10px}
+.guide3 .fitx-kicker{font-size:10px;font-weight:800;letter-spacing:.08em;color:#ffb356}
+.guide3 .fitx-guide-card h4{font-size:19px;line-height:1.2;color:#fff;margin:0}
+.guide3 .fitx-machine-art{display:block;width:100%;height:auto;max-height:300px}
+.guide3 .fitx-links{display:flex;flex-wrap:wrap;gap:6px}
+.guide3 .fitx-links a,.guide3 .guide3-note a{text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:6px 9px;white-space:normal}
+.guide3 .fitx-instructions{display:grid;gap:7px}.guide3 .fitx-instructions h4{font-size:13px;font-weight:800;color:#ffb0b9;margin:4px 0 0}
+.guide3 .fitx-instructions ol,.guide3 .fitx-errors{margin:0;padding-left:22px;display:grid;gap:7px}
+.guide3 .fitx-errors li::marker{color:#ff8796}
