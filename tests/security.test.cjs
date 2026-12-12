@@ -10,5 +10,5 @@ function run(training,app){
  assert.ok(!api.viewHistory().includes(marker),'no raw HTML from invalid dates');
  return 9;
 }
-if(require.main===module){const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');console.log(run(read('training.js'),read('app.js'))+' security checks passed')}
+if(require.main===module){const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');console.log(run(read('training.js'),read('release.js')+'\n'+read('app.js'))+' security checks passed')}
 module.exports=run;
