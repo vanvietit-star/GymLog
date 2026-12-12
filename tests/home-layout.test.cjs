@@ -3,6 +3,7 @@ function runHomeLayoutTest(js,css,html,sw,assert){
  let n=0;const c=(v,m)=>{assert(v,m);n++};
  const menu=js.split('\n').find(x=>x.startsWith('const modes='));
  c(!!menu,'menu exists');
+ c(menu.includes('02 / PRECISION')&&!menu.includes('02 / JOURNAL'),'Precision door');
  c(!menu.includes('PERSONAL TRAINING SYSTEM'),'compact header');
  c(menu.includes('v11-settings')&&menu.includes("door('gym'")&&menu.includes("door('shooting'"),'both doors and settings');
  c(css.includes('#app[data-anime-tab=menu]{display:flex;flex-direction:column;min-height:calc(100vh'),'launcher fills available viewport');
