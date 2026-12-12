@@ -20,9 +20,11 @@ async function run(read,assert){
  const scope='https://example.test/GymLog/',current='gym-v'+version+':'+scope,legacy='gym-v11-dev-12:'+scope,old='gym-v11.4.2:'+scope,other='gym-v11-dev-12:https://example.test/other/',unrelated='unrelated:'+scope;
  const handlers={},deleted=[],opened=[],cached=[];let claimed=0;
  const self={registration:{scope},clients:{claim:async()=>{claimed++}},addEventListener:(k,fn)=>{handlers[k]=fn}};
- const caches={open:async n=>{opened.push(n);return{addAll:async a=>cached.push(...a.map(x=>x.url))}},keys:async()=>[current,legacy,old,other,unrelated],delete:async n=>{deleted.push(n);return true}};
+ const caches={open:async n=>{opened.push(n);return{addAll:async a=>cached.push(...a.map(x=>x.url)),match:async url=>cached.includes(url)?{}:undefined}},keys:async()=>[current,legacy,old,other,unrelated],delete:async n=>{deleted.push(n);return true}};
  new Function('self','caches','Request','importScripts',release+'\n'+sw)(self,caches,class{constructor(url){this.url=url}},()=>{});
- let job;handlers.install({waitUntil:p=>{job=p}});await job;assert.deepEqual(opened,[current]);assert.deepEqual(cached,assets);handlers.activate({waitUntil:p=>{job=p}});await job;assert.deepEqual(deleted,[legacy,old]);assert.equal(claimed,1);
+ let job;handlers.install({waitUntil:p=>{job=p}});await job;assert.deepEqual(opened,[current]);assert.deepEqual(cached,assets.map(x=>new URL(x,scope).href));handlers.activate({waitUntil:p=>{job=p}});await job;assert.deepEqual(deleted,[legacy,old]);assert.equal(claimed,1);
+ // If the cache disappears between install and activate, repopulate before deleting anything old.
+ cached.length=0;deleted.length=0;handlers.activate({waitUntil:p=>{job=p}});await job;assert.equal(cached.length,56);assert.deepEqual(deleted,[legacy,old]);assert.equal(claimed,2);
  return 'release/cache/warning checks passed';
 }
 if(require.main===module)run(p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8'),assert).then(console.log).catch(e=>{console.error(e);process.exitCode=1});
