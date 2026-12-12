@@ -5,7 +5,8 @@ const assert=require('node:assert/strict'),http=require('node:http'),fs=require(
 const candidate=path.resolve(__dirname,'..'),baseline=path.resolve(process.argv[3]||''),engine=({chromium,webkit})[process.argv[2]];
 if(!engine||!process.argv[3])throw Error('Usage: node tests/browser.e2e.cjs chromium|webkit <baseline>');
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.md':'text/plain; charset=utf-8','.txt':'text/plain'};
-let root=baseline;const requests=[];
+const scenario=process.argv[4]||'upgrade';if(!['fresh','upgrade'].includes(scenario))throw Error('Unknown scenario');
+let root=scenario==='upgrade'?baseline:candidate;const requests=[];
 const server=http.createServer(async(req,res)=>{try{
  const u=new URL(req.url,'http://127.0.0.1');
  if(u.pathname==='/observer'){res.writeHead(200,{'Content-Type':'text/html','Cache-Control':'no-store'});return res.end('<!doctype html><title>Observer</title>')}
@@ -22,10 +23,16 @@ async function run(){
  try{
 
  const errors=[];const track=p=>{p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());return p};
- const workerStatus=(p,slot)=>p.evaluate(async slot=>{const r=await navigator.serviceWorker.getRegistration('/GymLog/'),w=r?.[slot];if(!w)throw Error('Missing '+slot+' worker');return new Promise((resolve,reject)=>{const channel=new MessageChannel(),timer=setTimeout(()=>{channel.port1.close();reject(Error('No cache status from '+slot))},10000);channel.port1.onmessage=e=>{clearTimeout(timer);channel.port1.close();resolve(e.data)};w.postMessage({type:'GYMLOG_CACHE_STATUS'},[channel.port2])})},slot);
+ const workerStatus=(p,slot)=>p.evaluate(async slot=>{
+  const r=await navigator.serviceWorker.getRegistration(location.pathname.startsWith('/GymLog/')?location.href:new URL('/GymLog/',location.origin).href);
+  const describe=()=>({scope:r?.scope,installing:r?.installing?.state,waiting:r?.waiting?.state,active:r?.active?.state,controller:navigator.serviceWorker.controller?.state,cacheNames:null});
+  const deadline=Date.now()+15000;let worker=r?.[slot];while(!worker&&Date.now()<deadline){await new Promise(r=>setTimeout(r,100));worker=r?.[slot]}
+  const states={...describe(),cacheNames:await caches.keys()};if(!worker)return {error:'Missing '+slot+' worker',states};
+  return new Promise(resolve=>{const channel=new MessageChannel(),timer=setTimeout(()=>{channel.port1.close();resolve({error:'No cache status from '+slot,states})},10000);channel.port1.onmessage=e=>{clearTimeout(timer);channel.port1.close();resolve({...e.data,states})};worker.postMessage({type:'GYMLOG_CACHE_STATUS'},[channel.port2])})
+ },slot);
  const cacheSnapshot=p=>p.evaluate(async()=>{const result={};for(const k of await caches.keys())result[k]=(await (await caches.open(k)).keys()).map(x=>x.url);return result});
  const ready=async(p)=>{await p.waitForFunction(()=>typeof S!=='undefined'&&S&&document.querySelector('[data-action=v11-gym]'),{},{timeout:45000});await p.waitForFunction(()=>!!navigator.serviceWorker.controller,{},{timeout:45000})};
- let page=track(context.pages()[0]||await context.newPage());await page.goto(url);await ready(page);assert.match(await page.title(),/11\.4\.2/);console.log('baseline page caches',JSON.stringify(Object.fromEntries(Object.entries(await cacheSnapshot(page)).map(([k,v])=>[k,v.length]))));
+ let page=track(context.pages()[0]||await context.newPage());await page.goto(url);await ready(page);assert.match(await page.title(),scenario==='upgrade'?/11\.4\.2/:/11\.4\.3/);console.log('initial page caches',JSON.stringify(Object.fromEntries(Object.entries(await cacheSnapshot(page)).map(([k,v])=>[k,v.length]))));
  // Seed synthetic workout, draft, shooting photo and bodyweight through real storage.
  const seeded=await page.evaluate(async()=>{
   const state=Storage.fresh(),date=localDay(),ex=fromCatalog('biceps',2);ex.sets[0]={w:7.5,r:10,d:true,kind:'working'};
@@ -38,15 +45,15 @@ async function run(){
   await Storage.write(state,[{id:'fixture-photo',blob:new Blob([png],{type:'image/png'})}]);const clip=new File([new Uint8Array([0,1,2,3])],'fixture.mp4',{type:'video/mp4'});await PersonalVideos.save('biceps',clip,1);S=state;return JSON.stringify(state);
  });
  const observer=track(await context.newPage());await observer.goto(origin+'/observer');
- root=candidate;await page.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update()});
- await page.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration())?.waiting,{},{timeout:45000});
- const waiting=await workerStatus(page,'waiting');console.log('waiting worker',JSON.stringify(waiting));console.log('server candidate requests',JSON.stringify(requests.filter(x=>x.version==='11.4.3'||x.status!==200)));assert.equal(waiting.version,'11.4.3');assert.equal(waiting.complete,true,'waiting worker precache incomplete');assert.ok(waiting.count>=56);
- assert.match(await page.title(),/11\.4\.2/,'do not reload an active old client');
- await page.close();
- await observer.waitForFunction(async()=>{const r=await navigator.serviceWorker.getRegistration('/GymLog/');return r?.active?.state==='activated'&&!r.waiting},{},{timeout:45000});
- const active=await workerStatus(observer,'active');console.log('active worker',JSON.stringify(active));assert.equal(active.version,'11.4.3');assert.equal(active.complete,true,'activated worker cache incomplete');
- console.log('observer page cache names/counts',JSON.stringify(Object.fromEntries(Object.entries(await cacheSnapshot(observer)).map(([k,v])=>[k,v.length]))));
- page=track(await context.newPage());await page.goto(url);await ready(page);assert.match(await page.title(),/11\.4\.3/);
+ if(scenario==='upgrade'){
+  root=candidate;await page.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update()});
+  const waiting=await workerStatus(page,'waiting');console.log('waiting worker',JSON.stringify(waiting));assert.equal(waiting.error,undefined);assert.equal(waiting.version,'11.4.3');assert.equal(waiting.complete,true,'waiting worker precache incomplete');assert.ok(waiting.count>=56);
+  assert.match(await page.title(),/11\.4\.2/,'do not reload an active old client');
+  await page.close();
+  await observer.waitForFunction(async()=>{const r=await navigator.serviceWorker.getRegistration('/GymLog/');return r?.active?.state==='activated'&&!r.waiting},{},{timeout:45000});
+  page=track(await context.newPage());await page.goto(url);await ready(page);assert.match(await page.title(),/11\.4\.3/);
+ }
+ const active=await workerStatus(page,'active');console.log('active worker',JSON.stringify(active));assert.equal(active.error,undefined);assert.equal(active.version,'11.4.3');assert.equal(active.complete,true,'activated worker cache incomplete');
  const visible=await cacheSnapshot(page);console.log('controlled page cache names/counts',JSON.stringify(Object.fromEntries(Object.entries(visible).map(([k,v])=>[k,v.length]))));assert.ok(visible[active.cacheName]?.length>=56,'new page must have complete cache');assert.ok(!Object.keys(visible).some(x=>x.startsWith('gym-v11-dev-12:')),'old scoped cache removed only after activation');
  assert.equal(await page.evaluate(async()=>JSON.stringify(await Storage.getState())),seeded,'upgrade preserved entire saved state');
  assert.equal(await page.evaluate(async()=>!!(await Storage.getPhotos(['fixture-photo']))[0]?.blob),true);
@@ -82,6 +89,6 @@ async function run(){
  await context.setOffline(false);
  console.log('PASS offline cold start');
  assert.deepEqual(errors,[],'uncaught browser errors');
- }finally{await context.close();await fs.rm(profile,{recursive:true,force:true})}
+ }catch(e){console.error('scenario',scenario,'HTTP trace',JSON.stringify(requests));throw e}finally{await context.close();await fs.rm(profile,{recursive:true,force:true})}
 }
 run().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.close());

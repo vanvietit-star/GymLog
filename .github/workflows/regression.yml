@@ -46,4 +46,12 @@ jobs:
       - name: Prepare v11.4.2 baseline
         run: git worktree add --detach "$RUNNER_TEMP/gymlog-old" 2e7b024408d06d1b57c4640deb4c55ad1934d033
       - name: Real browser regression with synthetic data
-        run: node tests/browser.e2e.cjs ${{ matrix.browser }} "$RUNNER_TEMP/gymlog-old"
+        shell: bash
+        run: |
+          result=0
+          for scenario in fresh upgrade; do
+            echo "::group::$scenario"
+            node tests/browser.e2e.cjs ${{ matrix.browser }} "$RUNNER_TEMP/gymlog-old" "$scenario" || result=1
+            echo "::endgroup::"
+          done
+          exit "$result"
