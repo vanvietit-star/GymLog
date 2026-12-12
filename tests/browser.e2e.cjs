@@ -31,7 +31,10 @@ async function run(){
   return new Promise(resolve=>{const channel=new MessageChannel(),timer=setTimeout(()=>{channel.port1.close();resolve({error:'No cache status from '+slot,states})},10000);channel.port1.onmessage=e=>{clearTimeout(timer);channel.port1.close();resolve({...e.data,states})};worker.postMessage({type:'GYMLOG_CACHE_STATUS'},[channel.port2])})
  },slot);
  const cacheSnapshot=p=>p.evaluate(async()=>{const result={};for(const k of await caches.keys())result[k]=(await (await caches.open(k)).keys()).map(x=>x.url);return result});
- const ready=async(p)=>{await p.waitForFunction(()=>typeof S!=='undefined'&&S&&document.querySelector('[data-action=v11-gym]'),{},{timeout:45000});await p.waitForFunction(()=>!!navigator.serviceWorker.controller,{},{timeout:45000})};
+ const ready=async(p)=>{
+  try{await p.waitForFunction(()=>typeof S!=='undefined'&&S&&document.querySelector('[data-action=v11-gym]'),{},{timeout:45000})}catch(e){console.error('boot state',await p.evaluate(()=>({title:document.title,body:document.body.innerText.slice(0,400),errors:typeof ui!=='undefined'?ui.failure:null})));throw e}
+  try{await p.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated',{},{timeout:45000})}catch(e){console.error('controller state',await p.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();return {installing:r?.installing?.state,waiting:r?.waiting?.state,active:r?.active?.state,controller:navigator.serviceWorker.controller?.state,cacheNames:await caches.keys()}}));throw e}
+ };
  let page=track(context.pages()[0]||await context.newPage());await page.goto(url);await ready(page);assert.match(await page.title(),scenario==='upgrade'?/11\.4\.2/:/11\.4\.3/);console.log('initial page caches',JSON.stringify(Object.fromEntries(Object.entries(await cacheSnapshot(page)).map(([k,v])=>[k,v.length]))));
  // Seed synthetic workout, draft, shooting photo and bodyweight through real storage.
  const seeded=await page.evaluate(async()=>{
@@ -45,6 +48,12 @@ async function run(){
   await Storage.write(state,[{id:'fixture-photo',blob:new Blob([png],{type:'image/png'})}]);const clip=new File([new Uint8Array([0,1,2,3])],'fixture.mp4',{type:'video/mp4'});await PersonalVideos.save('biceps',clip,1);S=state;return JSON.stringify(state);
  });
  const observer=track(await context.newPage());await observer.goto(origin+'/observer');
+ // Independent CacheStorage smoke test without GymLog's SW scope; fails on browser persistence regressions.
+ await observer.evaluate(async()=>{const c=await caches.open('e2e-platform-probe');await c.put('/e2e-platform-probe',new Response('persistent'))});
+ await observer.reload();
+ assert.equal(await observer.evaluate(async()=>{const c=await caches.open('e2e-platform-probe'),r=await c.match('/e2e-platform-probe');return r?await r.text():null}),'persistent','browser CacheStorage persistence without app worker');
+ await observer.evaluate(()=>caches.delete('e2e-platform-probe'));
+ console.log('PASS independent browser cache persistence');
  if(scenario==='upgrade'){
   root=candidate;await page.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update()});
   const waiting=await workerStatus(page,'waiting');console.log('waiting worker',JSON.stringify(waiting));assert.equal(waiting.error,undefined);assert.equal(waiting.version,'11.4.3');assert.equal(waiting.complete,true,'waiting worker precache incomplete');assert.ok(waiting.count>=56);
@@ -84,11 +93,13 @@ async function run(){
  assert.equal(await page.evaluate(()=>workoutSnapshot().exercises[0].sets[0].w),12.5);
  console.log('PASS double action/timer identity/decimal');
  // Offline cold start, using a fresh page but same origin/context data.
- await context.setOffline(true);await page.close();page=track(await context.newPage());await page.goto(url);await ready(page);assert.match(await page.title(),/11\.4\.3/);
+ // Stop the actual origin rather than using Playwright's offline flag (WebKit issue #42775).
+ await new Promise(resolve=>{server.close(resolve);server.closeAllConnections()});
+ assert.equal(await observer.evaluate(async()=>{try{await fetch('/unavailable-network-probe',{cache:'no-store'});return false}catch(_){return true}}),true,'uncached network request must fail');
+ await page.close();page=track(await context.newPage());await page.goto(url);await ready(page);assert.match(await page.title(),/11\.4\.3/);
  assert.equal(await page.evaluate(async()=>{const s=await Storage.getState();return s.workouts.length===1&&s.draft.exercises[0].sets[0].d}),true);
- await context.setOffline(false);
- console.log('PASS offline cold start');
+ console.log('PASS offline cold start with origin stopped');
  assert.deepEqual(errors,[],'uncaught browser errors');
  }catch(e){console.error('scenario',scenario,'HTTP trace',JSON.stringify(requests));throw e}finally{await context.close();await fs.rm(profile,{recursive:true,force:true})}
 }
-run().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.close());
+run().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>{if(server.listening)server.close()});
