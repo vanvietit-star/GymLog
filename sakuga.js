@@ -99,7 +99,7 @@ if(typeof window!=='undefined'&&typeof document!=='undefined')(()=>{
    previousDeadline=current;wasVisible=!dock.hidden;if(!current)maxRemaining=0;
    if(!dock.hidden&&remaining>0){
     const target=dock.firstElementChild?.querySelector('div');
-    if(target){const ring=document.createElement('span');ring.className='sakuga-ring';ring.setAttribute('aria-hidden','true');ring.style.setProperty('--remaining',Math.min(100,remaining/Math.max(1,maxRemaining)*100)+'%');target.classList.add('sakuga-timer-line');target.prepend(ring)}
+    if(target){let ring=target.querySelector('.sakuga-ring');if(!ring){ring=document.createElement('span');ring.className='sakuga-ring';ring.setAttribute('aria-hidden','true');target.classList.add('sakuga-timer-line');target.prepend(ring)}ring.style.setProperty('--remaining',Math.min(100,remaining/Math.max(1,maxRemaining)*100)+'%')}
    }
   }catch(_){}return result;
  };
