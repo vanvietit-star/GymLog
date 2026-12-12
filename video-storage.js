@@ -35,6 +35,9 @@ const PersonalVideos=(()=>{
     if(!validId(id))throw Error('Bài tập không hợp lệ.');
     validate(file);
     if(!Number.isFinite(duration)||duration<=0)throw Error('Không đọc được thời lượng video.');
+    // Estimate is advisory. Preserve a small origin-wide reserve for the gym database.
+    let estimate;try{estimate=await globalThis.navigator?.storage?.estimate?.()}catch(_){}
+    if(Number.isFinite(estimate?.quota)&&Number.isFinite(estimate?.usage)&&estimate.quota-estimate.usage<file.size+20*1024*1024)throw Error('Bộ nhớ khả dụng thấp. Giữ dung lượng cho dữ liệu tập luyện; hãy giải phóng bộ nhớ hoặc chọn clip nhỏ hơn.');
     const d=await open(),blob=file.slice(0,file.size,'video/mp4');
     const info={id,name:String(file.name).slice(0,200),size:blob.size,duration,updatedAt:Date.now()};
     return new Promise((resolve,reject)=>{

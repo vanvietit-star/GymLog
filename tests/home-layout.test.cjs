@@ -10,7 +10,7 @@ function runHomeLayoutTest(js,css,html,sw,assert){
  c(css.includes('grid-template-rows:repeat(2,minmax(172px,1fr))'),'equal-height rows');
  c(css.includes('aspect-ratio:auto;min-height:172px;max-height:none'),'remove old height cap');
  c(css.includes('orientation:landscape')&&css.includes('grid-template-columns:repeat(2,minmax(0,1fr))'),'landscape fallback');
- c(/Gym Log VIETNE v[0-9.]+<\/title>/.test(html)&&/const CACHE='gym-v11-dev-\d+:'/.test(sw),'version and cache format');
+ c(/Gym Log VIETNE v[0-9.]+<\/title>/.test(html)&&sw.includes("const CACHE='gym-v'+APP_VERSION+':'+self.registration.scope;"),'version and cache format');
  return n;
 }
 if(typeof module!=='undefined'&&module.exports){const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');console.log('Home layout checks:',runHomeLayoutTest(read('dual-v11.js'),read('dual-v11.css'),read('index.html'),read('sw.js'),assert.ok))}

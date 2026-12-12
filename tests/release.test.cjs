@@ -1,0 +1,29 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+async function run(read,assert){
+ const release=read('release.js'),sw=read('sw.js'),html=read('index.html');
+ const version=new Function(release+'\nreturn APP_VERSION')();
+ assert.equal(version,'11.4.3');
+ assert.ok(html.includes('Gym Log VIETNE v'+version+'</title>'));
+ assert.ok(html.includes('VIETNE EDITION / V'+version));
+ const refs=[...html.matchAll(/(?:src|href)="(\.\/[^"]+)"/g)].map(x=>x[1]);
+ const assets=JSON.parse(sw.match(/const ASSETS=(\[[^\n]*?\]);/)[1].replace(/'/g,'"'));
+ assert.equal(assets.length,56);assert.ok(refs.every(x=>assets.includes(x)));
+ assert.ok([...refs,...assets].filter(x=>/\?v=/.test(x)).every(x=>x.endsWith('?v='+version)));
+ assert.ok(sw.includes("importScripts('./release.js?v="+version+"')"));
+ for(const p of ['app.js','ui-v2.js','analytics-ui.js','dual-v11.js','sakuga.js']){
+  const s=read(p);assert.ok(s.includes('APP_VERSION'),p);assert.ok(!/11\.4\.0|11\.4\.2|V10\.0|Gym Log v10\.0/.test(s),p+' stale literal');
+ }
+ for(const p of ['app.js','dual-v11.js','video-guide.js'])assert.ok(read(p).includes('Video cá nhân KHÔNG nằm trong backup ZIP/JSON'),p);
+ assert.ok(read('dual-v11.js').includes("'gym-v'+APP_VERSION+':'+scope"));assert.ok(read('dual-v11.js').includes('registration?.waiting'));
+ assert.ok(!sw.includes('skipWaiting'));
+ const scope='https://example.test/GymLog/',current='gym-v'+version+':'+scope,legacy='gym-v11-dev-12:'+scope,old='gym-v11.4.2:'+scope,other='gym-v11-dev-12:https://example.test/other/',unrelated='unrelated:'+scope;
+ const handlers={},deleted=[],opened=[],cached=[];let claimed=0;
+ const self={registration:{scope},clients:{claim:async()=>{claimed++}},addEventListener:(k,fn)=>{handlers[k]=fn}};
+ const caches={open:async n=>{opened.push(n);return{addAll:async a=>cached.push(...a.map(x=>x.url))}},keys:async()=>[current,legacy,old,other,unrelated],delete:async n=>{deleted.push(n);return true}};
+ new Function('self','caches','Request','importScripts',release+'\n'+sw)(self,caches,class{constructor(url){this.url=url}},()=>{});
+ let job;handlers.install({waitUntil:p=>{job=p}});await job;assert.deepEqual(opened,[current]);assert.deepEqual(cached,assets);handlers.activate({waitUntil:p=>{job=p}});await job;assert.deepEqual(deleted,[legacy,old]);assert.equal(claimed,1);
+ return 'release/cache/warning checks passed';
+}
+if(require.main===module)run(p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8'),assert).then(console.log).catch(e=>{console.error(e);process.exitCode=1});
+module.exports=run;

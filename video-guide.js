@@ -5,6 +5,7 @@
   if(!body||!dialog)return;
   const store=PersonalVideos,panels=new Map(),busy=new Set();
   const mb=n=>(n/1048576).toFixed(1)+' MB';
+  const backupWarning="Video cá nhân KHÔNG nằm trong backup ZIP/JSON. Xóa dữ liệu website sẽ xóa video đã lưu; backup không chuyển video sang máy mới. Giữ file MP4 gốc trong Files/iCloud.";
   function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
   function button(text,fn){const b=el('button','btn-small btn-ghost',text);b.type='button';b.addEventListener('click',fn);return b;}
   function release(p){if(p.video){p.video.pause();p.video.removeAttribute('src');p.video.load();p.video=null;}if(p.url){URL.revokeObjectURL(p.url);p.url=null;}}
@@ -59,6 +60,7 @@
       node.replaceChildren(title);
       if(guide){
         if(!Object.prototype.hasOwnProperty.call(LIB,guide))return;
+        node.append(el('p','hint',backupWarning));
         const info=byId.get(guide);
         if(info){
           const blob=await store.get(guide);
@@ -69,7 +71,7 @@
       }else{
         const ids=Object.keys(LIB);
         node.append(el('p','sub',ids.filter(id=>byId.has(id)).length+'/'+ids.length+' bài có video · '+mb(rows.reduce((n,r)=>n+r.size,0))+' / 500 MB'));
-        node.append(el('p','hint','Chỉ lưu trên thiết bị, không có trong backup ZIP/JSON. Giữ file gốc trong Files. MP4 H.264, tối đa 50 MB mỗi bài.'));
+        node.append(el('p','hint',''+backupWarning+' MP4 H.264, tối đa 50 MB mỗi bài.'));
         for(const id of ids){
           const item=el('div','private-video-item'),info=byId.get(id);
           item.append(el('strong','',LIB[id].name),el('p','tiny',info?info.name+' · '+mb(info.size):'Chưa có video'));
