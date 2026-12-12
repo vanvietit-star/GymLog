@@ -1,7 +1,7 @@
 'use strict';
 // Browser regression only: no production origin, credentials or real user data.
 const { chromium,webkit }=require('playwright');
-const assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs/promises'),path=require('node:path');
+const assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs/promises'),path=require('node:path'),os=require('node:os');
 const candidate=path.resolve(__dirname,'..'),baseline=path.resolve(process.argv[3]||''),engine=({chromium,webkit})[process.argv[2]];
 if(!engine||!process.argv[3])throw Error('Usage: node tests/browser.e2e.cjs chromium|webkit <baseline>');
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.md':'text/plain; charset=utf-8','.txt':'text/plain'};
@@ -17,9 +17,10 @@ const server=http.createServer(async(req,res)=>{try{
 async function run(){
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const origin='http://127.0.0.1:'+server.address().port,url=origin+'/GymLog/';
- const browser=await engine.launch({headless:true});
+ const profile=await fs.mkdtemp(path.join(os.tmpdir(),'gymlog-e2e-'));
+ const context=await engine.launchPersistentContext(profile,{headless:true,viewport:{width:390,height:844},acceptDownloads:true,serviceWorkers:'allow'});
  try{
- const context=await browser.newContext({viewport:{width:390,height:844},acceptDownloads:true,serviceWorkers:'allow'});
+ for(const blank of context.pages())await blank.close();
  const errors=[];const track=p=>{p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());return p};
  const ready=async(p)=>{await p.waitForFunction(()=>typeof S!=='undefined'&&S&&document.querySelector('[data-action=v11-gym]'),{},{timeout:45000});await p.waitForFunction(()=>!!navigator.serviceWorker.controller,{},{timeout:45000})};
  let page=track(await context.newPage());await page.goto(url);await ready(page);assert.match(await page.title(),/11\.4\.2/);
@@ -32,22 +33,25 @@ async function run(){
   const draft=fromCatalog('biceps',2);draft.sets[0]={w:'12,5',r:'10',d:false,kind:'working'};
   state.draft={id:'sample-draft',planId:'B',planName:'Full Body B',startedAt:Date.now(),exercises:[draft]};
   const png=Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR1sAAAAASUVORK5CYII='),c=>c.charCodeAt(0));
-  await Storage.write(state,[{id:'fixture-photo',blob:new Blob([png],{type:'image/png'})}]);S=state;return JSON.stringify(state);
+  await Storage.write(state,[{id:'fixture-photo',blob:new Blob([png],{type:'image/png'})}]);const clip=new File([new Uint8Array([0,1,2,3])],'fixture.mp4',{type:'video/mp4'});await PersonalVideos.save('biceps',clip,1);S=state;return JSON.stringify(state);
  });
  const observer=track(await context.newPage());await observer.goto(origin+'/observer');
  root=candidate;await page.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update()});
  await page.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration())?.waiting,{},{timeout:45000});
  assert.match(await page.title(),/11\.4\.2/,'do not reload an active old client');
  await page.close();
- await observer.waitForFunction(async()=>{const k=await caches.keys();return k.includes('gym-v11.4.3:'+location.origin+'/GymLog/')&&!k.some(x=>x.startsWith('gym-v11-dev-12:'))},{},{timeout:45000});
+ await observer.waitForFunction(async()=>{const k=await caches.keys(),r=await navigator.serviceWorker.getRegistration('/GymLog/');return r?.active?.state==='activated'&&!r.waiting&&k.includes('gym-v11.4.3:'+location.origin+'/GymLog/')&&!k.some(x=>x.startsWith('gym-v11-dev-12:'))},{},{timeout:45000});
+ const cachedTitle=await observer.evaluate(async()=>{const c=await caches.open('gym-v11.4.3:'+location.origin+'/GymLog/'),r=await c.match(location.origin+'/GymLog/index.html');return (await r.text()).match(/<title>(.*?)<\/title>/)?.[1]});assert.match(cachedTitle,/11\.4\.3/,'new cache must contain new HTML');
  await observer.close();page=track(await context.newPage());await page.goto(url);await ready(page);assert.match(await page.title(),/11\.4\.3/);
  assert.equal(await page.evaluate(async()=>JSON.stringify(await Storage.getState())),seeded,'upgrade preserved entire saved state');
  assert.equal(await page.evaluate(async()=>!!(await Storage.getPhotos(['fixture-photo']))[0]?.blob),true);
  assert.equal(await page.evaluate(async()=>{const c=await caches.open('gym-v11.4.3:'+location.origin+'/GymLog/');return (await c.keys()).length>=56}),true);
- console.log('PASS upgrade/real IDB/photo preservation and scoped cache');
+ assert.equal(await page.evaluate(async()=>{const blob=await PersonalVideos.get('biceps');return blob?.size===4}),true);
+ console.log('PASS upgrade/real IDB/photo and video blob preservation/scoped cache');
  // Verify malicious or malformed inputs are rejected before writes.
  assert.equal(await page.evaluate(async()=>{const before=JSON.stringify(await Storage.getState());const broken=Storage.fresh();broken.weights=[{id:'bad',date:'<b>marker</b>',kg:60}];let rejected=false;try{await Storage.readImport(new File([JSON.stringify(broken)],'bad.json'))}catch(_){rejected=true}return rejected&&humanDay('<b>marker</b>')==='—'&&JSON.stringify(await Storage.getState())===before}),true);
- console.log('PASS safe date and import rejection');
+ assert.equal(await page.evaluate(async()=>{const p=await Storage.readImport(new File([JSON.stringify({logs:[],bw:[{date:localDay(),kg:60}]})],'legacy.json'));return p.state.version===10&&p.state.weights[0].kg===60}),true);
+ console.log('PASS safe date and import rejection/valid v9 import');
  // ZIP export and Replace recovery (real transactions with Blob photos).
  const dl=page.waitForEvent('download');await page.evaluate(()=>Storage.exportFile(S,'zip'));const zip=await dl;const bytes=Array.from(await fs.readFile(await zip.path()));
  assert.equal(await page.evaluate(async data=>{const p=await Storage.readImport(new File([new Uint8Array(data)],'roundtrip.zip'));return p.state.workouts.length===1&&p.state.draft.id==='sample-draft'&&p.photos.length===1},bytes),true);
@@ -57,7 +61,8 @@ async function run(){
  await page.evaluate(async data=>{const p=await Storage.readImport(new File([new Uint8Array(data)],'recovery.zip'));S=await Storage.replaceOrMerge(S,p,'replace');render()},recovery);
  assert.equal(await page.evaluate(async()=>JSON.stringify(await Storage.getState())),seeded,'recovered full state');
  assert.equal(await page.evaluate(async()=>!!(await Storage.getPhotos(['fixture-photo']))[0]?.blob),true);
- console.log('PASS ZIP roundtrip and atomic Replace recovery including photos');
+ assert.equal(await page.evaluate(async()=>{const old=JSON.stringify(await Storage.getState());const next={...S,weights:[...S.weights,{id:'failed',date:localDay(),kg:61}]};let rejected=false;try{await Storage.write(next,[{blob:new Blob(['invalid key'])}])}catch(_){rejected=true}return rejected&&JSON.stringify(await Storage.getState())===old}),true,'real transaction failure must not partially commit');
+ console.log('PASS ZIP roundtrip, Replace recovery including photos and failed transaction rollback');
  // Real DOM timer stability and set persistence; only synthetic draft.
  await page.locator('[data-action=v11-gym]').click();
  await page.locator('[data-set=w][data-i="0"][data-j="0"]').waitFor();
@@ -72,7 +77,6 @@ async function run(){
  await context.setOffline(false);
  console.log('PASS offline cold start');
  assert.deepEqual(errors,[],'uncaught browser errors');
- await context.close();
- }finally{await browser.close()}
+ }finally{await context.close();await fs.rm(profile,{recursive:true,force:true})}
 }
 run().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.close());
