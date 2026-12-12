@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs');const path=require('node:path');const assert=require('node:assert/strict');
-const training=fs.readFileSync(path.join(__dirname,'../training.js'),'utf8');const source=fs.readFileSync(path.join(__dirname,'../app.js'),'utf8');const app=source.slice(0,source.indexOf("$('#app').addEventListener('input'"));
+const training=fs.readFileSync(path.join(__dirname,'../training.js'),'utf8');const source=fs.readFileSync(path.join(__dirname,'../app.js'),'utf8');const app=fs.readFileSync(path.join(__dirname,'../release.js'),'utf8')+'\n'+source.slice(0,source.indexOf("$('#app').addEventListener('input'"));
 const integrate=async (training,app)=>{const make=new Function("Storage","window","scrollTo","confirm","prompt","G",training+"\n"+app+`
 let shouldSave=true;let notices=[];persist=async()=>shouldSave;render=()=>{};notify=(m)=>notices.push(m);
 return {act,startWorkout,finishWorkout,viewWorkout,viewHome,nextPlan,selectedPlan,Training,PLANS,LIB,setState:s=>S=s,getState:()=>S,setSave:v=>shouldSave=v,ui,notices};`);
