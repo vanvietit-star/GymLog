@@ -20,7 +20,7 @@ function detail(e){
 }
 let current=null;
 function dashboard(){
- const cfg=Training.config(S),d=GymAnalytics.build(S,{period,lib:LIB,plans:PLANS,cfg,groupOf:primarySetGroup,countOf:Training.count,groups:Object.keys(SET_GROUPS)});current=d;
+ const cfg=Training.config(S),d=GymAnalytics.build(S,{period,lib:LIB,plans:PLANS,cfg,groupOf:primarySetGroup,countOf:Training.count,groups:Object.keys(SET_GROUPS),suggestIncrease:(id,unit)=>{if(LIB[id]?.unit!==unit)return null;const matches=(S.draft?.exercises||[]).filter(e=>e.id===id&&e.unit===unit);if(matches.length>1)return null;const c=S.draft?.trainingSnapshot||cfg,ex=matches[0]||fromCatalog(id,plannedCount(id,selectedPlan(),c)),x=smartSuggestion(ex,c);return x.next!==null?smartAdvice(x,c):null}});current=d;
  const s=d.summary,c=d.consistency,prev=d.previous;
  if(!d.exercises.some(e=>e.key===selected))selected=d.exercises[0]?.key||'';
  const chosen=d.exercises.find(e=>e.key===selected);

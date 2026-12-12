@@ -63,11 +63,11 @@ function muscle(rows,plans,lib,cfg,groupOf,countOf,today,groups){const actual=Ob
  for(const w of range(rows,today,7))for(const e of arr(w.exercises)){const g=groupOf(e);actual[g]=(actual[g]||0)+sets(e).length;}
  for(const p of Object.values(plans))for(const id of p.ids){const g=groupOf({id});target[g]=(target[g]||0)+countOf(id,p.ids,lib,cfg);}
  return {actual,target};}
-function insights(entries,lib,cfg,cons){const out=[];
+function insights(entries,cfg,cons,suggestIncrease){const out=[];
  for(const e of entries){const recent=e.items.slice(-4),last=recent.at(-1);if(!last||!loaded(e.unit)||last.maxW<=0)continue;
- const p=lib[e.id],hi=Number(String(last.targetReps||'').split(/[-–]/).at(-1));
- // The latest recorded workout must contain the planned working-set count; a partial session cannot suggest an increase.
- if(p&&Number.isFinite(hi)&&hi>0&&last.targetWorking>0&&last.sets.length>=last.targetWorking&&last.sets.every(s=>s.w===last.maxW&&s.r>=hi)&&(!cfg.enabled||cfg.phase!==1))out.push({kind:'up',name:e.name,text:'Đạt reps mục tiêu ở đủ working set; cân nhắc nấc tạ nhỏ nhất nếu kỹ thuật và RIR thực tế cho phép.'});
+ // All numeric increase advice must come from the same Smart Input decision as the workout.
+ const advice=(!cfg.enabled||cfg.phase!==1)&&typeof suggestIncrease==='function'?suggestIncrease(e.id,e.unit):null;
+ if(advice)out.push({kind:'up',name:e.name,text:advice});
  if(recent.length>=3){const tail=recent.slice(-3),load=tail[0].maxW;if(load>0&&tail.every(x=>x.maxW===load)){
  const v=tail.map(x=>x.atMax);if(v[0]>v[1]&&v[1]>v[2])out.push({kind:'watch',name:e.name,text:'Reps cao nhất giảm qua 3 lần ghi cùng mức tạ. Theo dõi kỹ thuật và hồi phục; chưa đủ để kết luận quá tải.'});}}
  if(recent.length===4&&recent.every(x=>x.maxW===recent[0].maxW&&x.atMax===recent[0].atMax))out.push({kind:'hold',name:e.name,text:'4 lần ghi có cùng tạ và reps cao nhất. Có thể đang duy trì; xem chi tiết các set trước khi thay đổi.'});
@@ -78,9 +78,8 @@ function build(state,opt){const today=day(opt.now||new Date());if(!today)throw E
  const entries=series(rows,opt.lib),relevant=entries.map(e=>({...e,items:e.items.filter(i=>!from||i.date>=from)})),cons=consistency(rows,today),mainIds=[...new Set(Object.values(opt.plans).flatMap(x=>x.ids))];
  const exercises=relevant.filter(e=>e.items.length).map(e=>({...e,comparison:compare(e.items[0],e.items.at(-1),e.unit)}));const order=id=>mainIds.includes(id)?mainIds.indexOf(id):1000;
  exercises.sort((a,b)=>order(a.id)-order(b.id)||a.name.localeCompare(b.name));const prs=records(entries,from,today);
- // No target-set inference from the catalog for past workouts. Use only a recorded snapshot's targetWorking.
- const byWorkout=new Map(rows.map(w=>[w.id,w]));const insightEntries=entries.map(e=>({...e,items:e.items.slice(-4).map(i=>{const w=byWorkout.get(i.workoutId);const exs=arr(w?.exercises).filter(x=>x.id===e.id&&unitOf(x,opt.lib)===e.unit);return {...i,targetWorking:exs.length===1&&positive(exs[0].targetWorking)?Number(exs[0].targetWorking):null,targetReps:exs.length===1?exs[0].reps:null};})}));
- return {period:p,today,from,summary:summary(selected),previous,consistency:cons,activity:activity(rows,today,p),muscle:muscle(rows,opt.plans,opt.lib,opt.cfg,opt.groupOf,opt.countOf,today,opt.groups),exercises,mainIds,prs,weight:weight(state?.weights,today,p),insights:insights(insightEntries,opt.lib,opt.cfg,cons),milestones:[10,25,50,100,200].map(n=>({n,done:rows.length>=n})),lifetime:rows.length};}
+
+ return {period:p,today,from,summary:summary(selected),previous,consistency:cons,activity:activity(rows,today,p),muscle:muscle(rows,opt.plans,opt.lib,opt.cfg,opt.groupOf,opt.countOf,today,opt.groups),exercises,mainIds,prs,weight:weight(state?.weights,today,p),insights:insights(entries,opt.cfg,cons,opt.suggestIncrease),milestones:[10,25,50,100,200].map(n=>({n,done:rows.length>=n})),lifetime:rows.length};}
 return Object.freeze({day,shift,sets,workouts,summary,consistency,series,compare,records,metricPoints,weight,build});
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=GymAnalytics;

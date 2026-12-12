@@ -55,11 +55,7 @@ function fromCatalog(id,count=null){const p=LIB[id]||{id:'custom-'+Storage.uid()
 function trainingPanel(){const c=Training.config(S),eligible=Training.eligible(S,c),r=Training.recovery(S.workouts);const n=S.workouts.filter(w=>Training.qualifies(w,c)).length;return '<section class="card training-settings"><h3>CHƯƠNG TRÌNH & HỒI PHỤC</h3><p class="sub">Beginner Mode: '+(c.enabled?'Bật · Giai đoạn '+c.phase+' · '+c.level+' working set':'Tắt · 15 working set')+' · RIR '+Training.rir(c)+'</p><p class="sub">'+('Buổi tiếp theo: Full Body '+selectedPlan()+' · '+(r.ready?'hôm nay nếu đã hồi phục.':'từ khoảng '+new Date(r.next).toLocaleString('vi-VN',{dateStyle:'short',timeStyle:'short'})+' nếu có thể.')+' Không khóa buổi tập.')+'</p><p class="sub">Khởi động chung 5–10 phút. Với bài chính, thử 1–2 set nhẹ, không gây mệt. RIR là số reps còn có thể thực hiện đúng kỹ thuật.</p>'+(!S.draft?b('training-toggle',c.enabled?'Tắt Beginner Mode':'Bật Beginner Mode','btn-small btn-ghost'):'<p class="tiny">Thay đổi giai đoạn sau khi kết thúc buổi đang tập.</p>')+(c.enabled&&c.phase!==3?'<p class="tiny">Buổi đạt điều kiện ở mức hiện tại: '+n+'/'+(c.phase===1?6:2)+'</p>':'')+(eligible&&!S.draft?b('training-advance','Đánh giá để tăng giai đoạn','btn-small btn-primary'):'')+'</section>'}
 async function changeTraining(next){const old=clone(S.settings||{});S.settings={...old,training:next};if(!await persist())S.settings=old;render()}
 function bestPrevious(exId,exName){const rows=[...workoutSort()].reverse();for(const w of rows){const ex=(w.exercises||[]).find(x=>x.id===exId||x.name===exName);if(ex){const ss=(ex.sets||[]).filter(x=>Training.isWorking(x)&&x.d&&Number(x.r)>0);if(ss.length)return ss}}return[]}
-function recommendation(ex){const prev=bestPrevious(ex.id,ex.name),nums=String(ex.reps||'8-12').split('-').map(Number),hi=nums[1]||nums[0]||12;if(!prev.length)return 'Bắt đầu nhẹ, ưu tiên kỹ thuật và biên độ thoải mái.';
- const weights=prev.map(s=>Number(s.w)),same=weights.every(x=>x===weights[0]),done=prev.length>=Training.working(ex).length&&prev.every(s=>Number(s.r)>=hi);
- const last=prev.map(s=>`${fmt(s.w)}×${fmt(s.r)}`).join(' · ');
- if(done&&same&&weights[0]>0&&(!S.draft?.trainingSnapshot?.enabled||S.draft.trainingSnapshot.phase!==1))return `Lần trước ${last}. Đã đạt mục tiêu reps: có thể thử tăng mức nhỏ nhất nếu kỹ thuật ổn và còn đủ RIR.`;
- return `Lần trước ${last}. Giữ mức phù hợp và tăng reps dần tới ${hi}.`}
+function recommendation(ex,c=S.draft?.trainingSnapshot||Training.config(S)){const x=smartSuggestion(ex,c);if(!x.prev)return 'Không có lịch sử cùng bài và đơn vị đủ rõ; chọn tạ nhẹ phù hợp.';return 'Lần trước '+x.prev.sets.map(s=>fmt(s.w)+' × '+fmt(s.r)).join(' · ')+'. '+smartAdvice(x,c)}
 // Smart Input: history is read-only; no boot-time changes.
 function smartNumber(raw){if(typeof raw==='number')return Number.isFinite(raw)?raw:NaN;const s=typeof raw==='string'?raw.trim():'';return /^\d+(?:[.,]\d+)?$/.test(s)?Number(s.replace(',','.')):NaN}
 function smartKg(raw){const n=smartNumber(raw);return Number.isFinite(n)&&n>=0&&n<=1000?n:null}
@@ -69,7 +65,8 @@ function smartPrevious(ex){
  for(const w of [...workoutSort()].reverse()){
   if(typeof w.date!=='string'||w.date>localDay())continue;
   const matches=(w.exercises||[]).filter(x=>x.id===ex.id&&x.unit===ex.unit);
-  if(matches.length!==1)continue;
+  if(matches.length>1)return null; // Ambiguous latest exercise: never use an older load silently.
+  if(!matches.length)continue;
   const old=matches[0],all=(old.sets||[]).filter(s=>Training.isWorking(s)&&s.d===true);
   const sets=all.filter(s=>smartKg(s.w)!==null&&Number.isInteger(smartNumber(s.r))&&smartNumber(s.r)>0&&smartNumber(s.r)<=1000).map(s=>({w:smartKg(s.w),r:smartNumber(s.r)}));
   if(sets.length)return {date:w.date,sets,target:old.targetWorking,reps:old.reps,valid:sets.length===all.length};
@@ -87,10 +84,11 @@ function smartSuggestion(ex,c=Training.config(S)){
  return {prev,weights,next,eligible,step};
 }
 function smartFillNew(ex,c=Training.config(S)){const x=smartSuggestion(ex,c);let i=0;for(const s of ex.sets){if(!Training.isWorking(s))continue;if(!s.d&&(s.w===''||s.w==null)&&x.prev)s.w=String(x.next??x.weights[i]);i++;}return ex}
+function smartAdvice(x,c){if(c.enabled&&c.phase===1)return 'Beginner Phase 1: ưu tiên kỹ thuật, không tự đề xuất tăng tải.';return x.next!==null?'Gợi ý '+fmt(x.prev.sets[0].w)+' → '+fmt(x.next)+' kg. Chỉ tăng nếu kỹ thuật ổn, đủ RIR; chỉnh tạ theo thực tế.':x.eligible?(x.step>0?'Bước tăng vượt 10% hoặc giới hạn tạ; giữ mức hiện tại.':'Đạt reps mục tiêu. Cài bước tăng của máy để app đề xuất tạ mới.'):'Giữ mức phù hợp; nhập reps thực tế. Không tự tick.';}
 function smartControls(ex,i){
  const x=smartSuggestion(ex,S.draft?.trainingSnapshot||Training.config(S)),kg=['kg','kg mỗi tay'].includes(ex.unit),data='data-i="'+i+'"';
  const last=x.prev?'Lần trước '+humanDay(x.prev.date)+': '+x.prev.sets.map(s=>fmt(s.w)+' kg × '+fmt(s.r)).join(' · '):'Chưa có lịch sử cùng bài và đơn vị.';
- const note=x.next!==null?'Gợi ý '+fmt(x.prev.sets[0].w)+' → '+fmt(x.next)+' kg. Chỉ tăng nếu kỹ thuật ổn, đủ RIR; chỉnh tạ theo thực tế.':x.eligible?(x.step>0?'Bước tăng vượt 10% hoặc giới hạn tạ; tự chọn nấc phù hợp.':'Đạt reps mục tiêu. Cài bước tăng của máy để app đề xuất tạ mới.'):'Giữ mức phù hợp; nhập reps thực tế. Không tự tick.';
+ const note=smartAdvice(x,S.draft?.trainingSnapshot||Training.config(S));
  return '<div class="small-note">'+ehtml(last)+'<br>'+ehtml(note)+'</div><div class="row mt8">'+(x.prev?b('smart-old','Tạ lần trước','btn-small btn-ghost grow',data):'')+(x.next!==null?b('smart-new','Tạ đề xuất '+fmt(x.next),'btn-small btn-ghost grow',data):'')+(kg?b('smart-step','Bước tạ '+(x.step>0?fmt(x.step)+' kg':'＋'),'btn-small btn-ghost',data):'')+'</div>';
 }
 async function smartAction(a,button){
