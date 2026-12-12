@@ -6,4 +6,10 @@ async function hasAll(cache){const hits=await Promise.all(ASSETS.map(url=>cache.
 async function installAssets(){const cache=await caches.open(CACHE);await cache.addAll(ASSETS.map(url=>new Request(assetURL(url),{cache:'reload'})));if(!await hasAll(cache))throw Error('Gym Log precache incomplete');}
 self.addEventListener('install',event=>{event.waitUntil(installAssets())});
 self.addEventListener('activate',event=>{event.waitUntil((async()=>{const cache=await caches.open(CACHE);if(!await hasAll(cache))await installAssets();const keys=await caches.keys();await Promise.all(keys.filter(k=>/^(?:gym-v11-dev-\d+|gym-v\d+\.\d+\.\d+(?:-r\d+)?):/.test(k)&&k.endsWith(':'+self.registration.scope)&&k!==CACHE).map(k=>caches.delete(k)));await self.clients.claim()})())});
+// Read-only diagnostics from the actual worker. Never create an empty cache to report its status.
+self.addEventListener('message',event=>{
+ if(event.data?.type!=='GYMLOG_CACHE_STATUS'||!event.ports?.[0])return;
+ const port=event.ports[0];
+ event.waitUntil((async()=>{try{const exists=await caches.has(CACHE),cache=exists?await caches.open(CACHE):null;port.postMessage({version:APP_VERSION,cacheName:CACHE,scope:self.registration.scope,count:cache?(await cache.keys()).length:0,complete:!!cache&&await hasAll(cache)})}catch(e){port.postMessage({version:APP_VERSION,error:String(e.message||e)})}})());
+});
 self.addEventListener('fetch',event=>{if(event.request.method!=='GET'||new URL(event.request.url).origin!==location.origin)return;const req=event.request;if(req.mode==='navigate'){event.respondWith(caches.open(CACHE).then(c=>c.match(assetURL('./index.html'))).then(r=>r||fetch(req)));return}event.respondWith(caches.open(CACHE).then(c=>c.match(req)).then(cached=>cached||fetch(req).then(r=>{if(r.ok)caches.open(CACHE).then(c=>c.put(req,r.clone()));return r}))) });
