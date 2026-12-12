@@ -6,7 +6,7 @@ const fmt=n=>Number.isFinite(Number(n))?new Intl.NumberFormat('vi-VN',{maximumFr
 const dec=v=>Number(String(v).replace(',','.'));
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const clone=o=>JSON.parse(JSON.stringify(o));
-const humanDay=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'')?`${v.slice(8)}/${v.slice(5,7)}/${v.slice(0,4)}`:String(v||'');
+const humanDay=v=>{if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v))return '—';const t=Date.parse(v+'T00:00:00Z');return Number.isFinite(t)&&new Date(t).toISOString().slice(0,10)===v?v.slice(8)+'/'+v.slice(5,7)+'/'+v.slice(0,4):'—'};
 const I={home:'⌂',history:'◷',progress:'↗',shoot:'◎',weight:'⚖'};
 const NAV=[['home','Hôm nay','home'],['history','Lịch sử','history'],['progress','Tiến bộ','progress'],['shoot','Bắn súng','shoot'],['weight','Cân nặng','weight']];
 const CAT=[
