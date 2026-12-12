@@ -20,10 +20,10 @@ async function run(){
  const profile=await fs.mkdtemp(path.join(os.tmpdir(),'gymlog-e2e-'));
  const context=await engine.launchPersistentContext(profile,{headless:true,viewport:{width:390,height:844},acceptDownloads:true,serviceWorkers:'allow'});
  try{
- for(const blank of context.pages())await blank.close();
+
  const errors=[];const track=p=>{p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());return p};
  const ready=async(p)=>{await p.waitForFunction(()=>typeof S!=='undefined'&&S&&document.querySelector('[data-action=v11-gym]'),{},{timeout:45000});await p.waitForFunction(()=>!!navigator.serviceWorker.controller,{},{timeout:45000})};
- let page=track(await context.newPage());await page.goto(url);await ready(page);assert.match(await page.title(),/11\.4\.2/);
+ let page=track(context.pages()[0]||await context.newPage());await page.goto(url);await ready(page);assert.match(await page.title(),/11\.4\.2/);console.log('baseline cache',await page.evaluate(async()=>{const c=await caches.open('gym-v11-dev-12:'+location.origin+'/GymLog/');return (await c.keys()).length}));
  // Seed synthetic workout, draft, shooting photo and bodyweight through real storage.
  const seeded=await page.evaluate(async()=>{
   const state=Storage.fresh(),date=localDay(),ex=fromCatalog('biceps',2);ex.sets[0]={w:7.5,r:10,d:true,kind:'working'};
@@ -41,8 +41,8 @@ async function run(){
  assert.match(await page.title(),/11\.4\.2/,'do not reload an active old client');
  await page.close();
  await observer.waitForFunction(async()=>{const k=await caches.keys(),r=await navigator.serviceWorker.getRegistration('/GymLog/');return r?.active?.state==='activated'&&!r.waiting&&k.includes('gym-v11.4.3:'+location.origin+'/GymLog/')&&!k.some(x=>x.startsWith('gym-v11-dev-12:'))},{},{timeout:45000});
- const cachedTitle=await observer.evaluate(async()=>{const c=await caches.open('gym-v11.4.3:'+location.origin+'/GymLog/'),r=await c.match(location.origin+'/GymLog/index.html');return (await r.text()).match(/<title>(.*?)<\/title>/)?.[1]});assert.match(cachedTitle,/11\.4\.3/,'new cache must contain new HTML');
- await observer.close();page=track(await context.newPage());await page.goto(url);await ready(page);assert.match(await page.title(),/11\.4\.3/);
+ const cacheEvidence=await observer.evaluate(async()=>{const c=await caches.open('gym-v11.4.3:'+location.origin+'/GymLog/'),keys=(await c.keys()).map(x=>x.url),r=await c.match(location.origin+'/GymLog/index.html');return {keys,title:r?(await r.text()).match(/<title>(.*?)<\/title>/)?.[1]:null,scope:(await navigator.serviceWorker.getRegistration('/GymLog/'))?.scope}});console.log('activated cache evidence',JSON.stringify(cacheEvidence));assert.equal(cacheEvidence.keys.length,56,'new cache completeness');assert.match(cacheEvidence.title||'',/11\.4\.3/,'new cache must contain new HTML');
+ page=track(await context.newPage());await page.goto(url);await ready(page);assert.match(await page.title(),/11\.4\.3/);
  assert.equal(await page.evaluate(async()=>JSON.stringify(await Storage.getState())),seeded,'upgrade preserved entire saved state');
  assert.equal(await page.evaluate(async()=>!!(await Storage.getPhotos(['fixture-photo']))[0]?.blob),true);
  assert.equal(await page.evaluate(async()=>{const c=await caches.open('gym-v11.4.3:'+location.origin+'/GymLog/');return (await c.keys()).length>=56}),true);
