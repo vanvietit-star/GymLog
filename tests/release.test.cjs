@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 async function run(read,assert){
  const release=read('release.js'),sw=read('sw.js'),html=read('index.html');
  const version=new Function(release+'\nreturn APP_VERSION')();
- assert.equal(version,'11.5.0');
+ assert.equal(version,'11.5.1');
  assert.ok(html.includes('Gym Log VIETNE v'+version+'</title>'));
  assert.ok(html.includes('VIETNE EDITION / V'+version));
  const refs=[...html.matchAll(/(?:src|href)="(\.\/[^"]+)"/g)].map(x=>x[1]);
@@ -17,7 +17,7 @@ async function run(read,assert){
  for(const p of ['app.js','dual-v11.js','video-guide.js'])assert.ok(read(p).includes('Video cá nhân KHÔNG nằm trong backup ZIP/JSON'),p);
  assert.ok(read('dual-v11.js').includes("'gym-v'+APP_VERSION+':'+scope"));assert.ok(read('dual-v11.js').includes('registration?.waiting'));
  assert.ok(!sw.includes('skipWaiting'));
- const scope='https://example.test/GymLog/',current='gym-v'+version+':'+scope,legacy='gym-v11-dev-12:'+scope,old='gym-v11.4.3:'+scope,other='gym-v11-dev-12:https://example.test/other/',unrelated='unrelated:'+scope;
+ const scope='https://example.test/GymLog/',current='gym-v'+version+':'+scope,legacy='gym-v11-dev-12:'+scope,old='gym-v11.5.0:'+scope,other='gym-v11-dev-12:https://example.test/other/',unrelated='unrelated:'+scope;
  const handlers={},deleted=[],opened=[],cached=[];let claimed=0;
  const self={registration:{scope},clients:{claim:async()=>{claimed++}},addEventListener:(k,fn)=>{handlers[k]=fn}};
  const caches={has:async n=>n===current,open:async n=>{opened.push(n);return{addAll:async a=>cached.push(...a.map(x=>x.url)),keys:async()=>cached.map(url=>({url})),match:async url=>cached.includes(url)?{}:undefined}},keys:async()=>[current,legacy,old,other,unrelated],delete:async n=>{deleted.push(n);return true}};

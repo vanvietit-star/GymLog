@@ -43,8 +43,8 @@ jobs:
       - name: Install test-only browser runner
         run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.65.2
       - run: npx playwright install --with-deps ${{ matrix.browser }}
-      - name: Prepare v11.4.3 baseline
-        run: git worktree add --detach "$RUNNER_TEMP/gymlog-old" 440437c27e546d7c78a3eb4aa63b60cd1aaefe64
+      - name: Prepare v11.5.0 baseline
+        run: git worktree add --detach "$RUNNER_TEMP/gymlog-old" ea97bc25e90029689895bc800fc397fdcb03e175
       - name: Real browser regression with synthetic data
         shell: bash
         run: |
