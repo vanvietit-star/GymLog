@@ -77,7 +77,7 @@ viewWorkout=function(){
  <div class="focus-deck">${cards.map(e=>e.outerHTML).join('')}</div>
 
  <div class="focus-controls"><button type="button" data-ui="prev" ${focus===0?'disabled':''}>‹ Bài trước</button><button type="button" data-ui="next" ${focus===d.exercises.length-1?'disabled':''}>Bài tiếp ›</button></div>
- <div class="finish-block"><details class="carbon-session-menu"><summary aria-label="Tùy chọn buổi tập">⋯</summary><div class="carbon-session-tools"><button type="button" data-ui="all" class="btn-small btn-ghost" aria-pressed="${allExercises}">${allExercises?'Một bài':'Tất cả bài'}</button>${b('cancel-workout','Hủy buổi','btn-danger btn-small')}</div></details>${b('finish-workout','Hoàn thành buổi tập','btn-primary btn-wide')}</div>`;
+ <div class="finish-block"><div class="carbon-session-menu"><button type="button" class="carbon-popover-toggle" aria-label="Tùy chọn buổi tập" aria-expanded="false" aria-controls="carbon-session-actions">⋯</button><div id="carbon-session-actions" class="carbon-session-tools" hidden><button type="button" data-ui="all" class="btn-small btn-ghost" aria-pressed="${allExercises}">${allExercises?'Một bài':'Tất cả bài'}</button>${b('cancel-workout','Hủy buổi','btn-danger btn-small')}</div></div>${b('finish-workout','Hoàn thành buổi tập','btn-primary btn-wide')}</div>`;
 };
 root.addEventListener('toggle',event=>{
  const el=event.target;
@@ -85,7 +85,36 @@ root.addEventListener('toggle',event=>{
  const i=Number(el.dataset.toolsIndex);if(el.open)expandedTools.add(i);else expandedTools.delete(i);
 },true);
 
-// Keep the original timer and action buttons. Only group the adjustment actions while on workout screen.
+// Two small anchored popovers use explicit button state; native details remains for inline exercise tools.
+const carbonPopoverSelector='.carbon-session-menu,.carbon-rest-menu';
+function setCarbonPopover(menu,open){
+ const trigger=menu?.querySelector('.carbon-popover-toggle');
+ const panel=menu?.querySelector('.carbon-session-tools,.carbon-rest-actions');
+ if(!trigger||!panel)return;
+ trigger.setAttribute('aria-expanded',String(open));panel.hidden=!open;
+}
+function closeCarbonPopovers(except=null){
+ for(const menu of document.querySelectorAll(carbonPopoverSelector))if(menu!==except)setCarbonPopover(menu,false);
+}
+// Capture the outside interaction without swallowing the ordinary gym action or touching the saved draft.
+document.addEventListener('pointerdown',event=>closeCarbonPopovers(event.target.closest?.(carbonPopoverSelector)),true);
+document.addEventListener('click',event=>{
+ const menu=event.target.closest?.(carbonPopoverSelector),trigger=event.target.closest?.('.carbon-popover-toggle');
+ if(trigger&&menu){
+  const open=trigger.getAttribute('aria-expanded')!=='true';
+  closeCarbonPopovers(menu);setCarbonPopover(menu,open);return;
+ }
+ closeCarbonPopovers(menu);
+ if(menu?.matches('.carbon-session-menu')&&event.target.closest('[data-ui=all],[data-action=cancel-workout]'))setCarbonPopover(menu,false);
+},true);
+document.addEventListener('keydown',event=>{
+ if(event.key!=='Escape')return;
+ const open=document.querySelector('.carbon-popover-toggle[aria-expanded=true]');
+ if(!open)return;
+ closeCarbonPopovers();open.focus();event.preventDefault();
+});
+
+// Keep the original timer and action button identities. Only group the adjustment actions while on workout screen.
 const originalDrawTimer=drawTimer;
 drawTimer=function(){
  const result=originalDrawTimer.apply(this,arguments),dock=document.getElementById('rest-dock');
@@ -94,13 +123,13 @@ drawTimer=function(){
  if(active&&!dock.hidden&&!menu){
   const minuteButtons=[...row.querySelectorAll('[data-action=timer-minus],[data-action=timer-plus]')];
   if(minuteButtons.length===2){
-   const details=document.createElement('details');details.className='carbon-rest-menu';
-   const summary=document.createElement('summary');summary.textContent='⋯';summary.setAttribute('aria-label','Điều chỉnh thời gian nghỉ');
-   const panel=document.createElement('div');panel.className='carbon-rest-actions';panel.append(...minuteButtons);
-   details.append(summary,panel);row.prepend(details);
+   const wrapper=document.createElement('div');wrapper.className='carbon-rest-menu';
+   const trigger=document.createElement('button');trigger.type='button';trigger.className='carbon-popover-toggle';trigger.textContent='⋯';trigger.setAttribute('aria-label','Điều chỉnh thời gian nghỉ');trigger.setAttribute('aria-expanded','false');trigger.setAttribute('aria-controls','carbon-rest-actions');
+   const panel=document.createElement('div');panel.id='carbon-rest-actions';panel.className='carbon-rest-actions';panel.hidden=true;panel.append(...minuteButtons);
+   wrapper.append(trigger,panel);row.prepend(wrapper);
   }
- }else if(!active&&menu){menu.before(...menu.querySelectorAll('button'));menu.remove();}
- if(dock.hidden){const details=row.querySelector('.carbon-rest-menu');if(details)details.open=false;}
+ }else if(!active&&menu){menu.before(...menu.querySelectorAll('button[data-action]'));menu.remove();}
+ if(dock.hidden)setCarbonPopover(row.querySelector('.carbon-rest-menu'),false);
  return result;
 };
 

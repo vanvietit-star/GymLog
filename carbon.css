@@ -104,7 +104,7 @@ body #app[data-anime-workout=true]{display:flex;flex-direction:column;min-height
 #app[data-anime-workout=true] .exercise .small-note{border-top:1px solid #8a8684;background:#000;color:#e3ddda;padding:5px 4px;line-height:1.35;margin:0;font-size:11px}
 #app[data-anime-workout=true] .carbon-tools{border-top:1px solid #8a8684;border-bottom:1px solid #8a8684}
 .carbon-tools summary{display:grid;grid-template-columns:24px minmax(0,1fr) 44px;align-items:center;gap:7px;min-height:48px;cursor:pointer;font-size:13px;line-height:1.32;list-style:none;padding:5px 2px;color:#e3ddda}
-.carbon-tools summary::-webkit-details-marker,.carbon-session-menu summary::-webkit-details-marker,.carbon-rest-menu summary::-webkit-details-marker{display:none}
+.carbon-tools summary::-webkit-details-marker{display:none}
 .carbon-tools summary>b,.carbon-tools summary b{color:#fffaf0}
 .carbon-tools summary svg{width:24px;height:24px;stroke:#fffaf0;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .carbon-more{font-size:24px;color:#fffaf0;min-width:44px;min-height:44px;display:grid;place-items:center}
@@ -124,8 +124,9 @@ body #app[data-anime-workout=true]{display:flex;flex-direction:column;min-height
 #app[data-anime-workout=true] .finish-block{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:4px;align-items:start;margin:1px 0 0;border:0;padding:0}
 #app[data-anime-workout=true] .finish-block>button{grid-column:2;grid-row:1;min-height:44px;background:transparent;color:#fffaf0;border:0;text-decoration:underline;text-underline-offset:4px;box-shadow:none;font-weight:800;font-size:15px;padding-inline:0;text-transform:none}
 .carbon-session-menu{min-width:0;grid-column:3;grid-row:1}
-.carbon-session-menu summary,.carbon-rest-menu summary{min-width:44px;min-height:44px;display:grid;place-items:center;list-style:none;cursor:pointer;font-size:23px;font-weight:800;color:#fffaf0}
-.carbon-session-menu:not([open]) .carbon-session-tools,.carbon-rest-menu:not([open]) .carbon-rest-actions{display:none}
+.carbon-popover-toggle{width:44px;min-width:44px;min-height:44px;display:grid;place-items:center;border:0;border-radius:4px;padding:0;background:transparent;box-shadow:none;cursor:pointer;font-size:23px;font-weight:800;color:#fffaf0;touch-action:manipulation}
+.carbon-popover-toggle[aria-expanded=true]{color:#ff5367}
+.carbon-session-tools[hidden],.carbon-rest-actions[hidden]{display:none!important}
 .carbon-session-tools,.carbon-rest-actions{position:absolute;right:0;bottom:calc(100% + 4px);display:flex;flex-direction:column;gap:2px;padding:5px;background:#000;border:1px solid #999;min-width:156px;z-index:5;box-shadow:0 4px 10px #000b}
 .carbon-session-tools button,.carbon-rest-actions button{min-height:44px;background:transparent;border:0;font-size:13px;color:#fffaf0;padding:5px 8px;text-align:left;text-decoration:none}
 .carbon-session-tools button[data-action=cancel-workout]{color:#ff5367}
@@ -141,6 +142,7 @@ body:has(#app[data-anime-workout=true]) #rest-dock .sakuga-ring{display:none}
 body:has(#app[data-anime-workout=true]) #rest-dock .row{gap:1px;flex-shrink:0;align-items:center}
 body:has(#app[data-anime-workout=true]) #rest-dock [data-action=timer-stop]{min-width:80px;border:1px solid #fffaf0;border-radius:5px;background:#000;color:#fffaf0;padding-inline:8px;font-size:14px}
 .carbon-rest-menu{order:2;position:relative}
+body:has(#app[data-anime-workout=true]) #rest-dock .carbon-popover-toggle{font-size:23px;padding:0}
 .carbon-rest-actions{min-width:110px}
 /* Keep three working rows above the rest HUD without shrinking any hit target. */
 body:has(#app[data-anime-workout=true]):has(#rest-dock:not([hidden])) #app .focus-ex:has(.set-table:not(.header) ~ .set-table:not(.header) ~ .set-table:not(.header)) .pixel-scene{width:clamp(90px,28vw,124px);flex-basis:clamp(90px,28vw,124px)}
