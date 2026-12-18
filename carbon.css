@@ -1,8 +1,8 @@
 /* VIETNE Carbon Performance — original OLED-first theme.
    Native safe-area content remains legible; only decoration extends behind status bar. */
 :root{--carbon-black:#000;--carbon-red:#eb173b;--carbon-white:#fffaf0;--carbon-rule:#514e50}
-html{background:#000}
-body:not([data-v11-mode=shooting]){--bg:#000;--paper:#090909;--paper2:#121212;--paper3:#161616;--text:#fffaf0;--muted:#b9b5b6;--accent:#ff5367;--blue:#eb173b;--line:#555155;--good:#60cf82;background:#000;position:relative}
+html{background:#000;overflow-x:clip}
+body:not([data-v11-mode=shooting]){--bg:#000;--paper:#090909;--paper2:#121212;--paper3:#161616;--text:#fffaf0;--muted:#b9b5b6;--accent:#ff5367;--blue:#eb173b;--line:#555155;--good:#60cf82;background:#000;position:relative;overflow-x:clip}
 body:not([data-v11-mode=shooting])::before,body:not([data-v11-mode=shooting])::after{content:"";position:absolute;top:0;height:calc(env(safe-area-inset-top) + 32px);width:32%;pointer-events:none;background:var(--carbon-red);z-index:0}
 body:not([data-v11-mode=shooting])::before{left:0;clip-path:polygon(0 0,85% 0,0 49%,0 65%,100% 12%,0 100%)}
 body:not([data-v11-mode=shooting])::after{right:0;clip-path:polygon(100% 0,75% 0,100% 65%,100% 79%,38% 25%,100% 100%)}
@@ -41,8 +41,8 @@ body[data-v11-mode=menu] .v11-menu-top>small{color:#fffaf0}
 #app[data-anime-workout=true] .carbon-workout-head .training-hud{display:grid;grid-template-columns:minmax(0,1fr);gap:4px 5px;padding:5px 0 4px 10px;border:0;border-left:2px solid #fffaf0;background:transparent;align-content:center;color:#fffaf0;overflow:visible}
 #app[data-anime-workout=true] .carbon-workout-head .training-hud:after{display:none}
 #app[data-anime-workout=true] .carbon-workout-head .training-hud .micro{color:#fffaf0;font-size:9px;letter-spacing:.01em}
-#app[data-anime-workout=true] .carbon-workout-head .training-hud strong{color:#fffaf0;font-weight:950;font-style:italic;font-size:clamp(18px,5.3vw,26px);line-height:1.04;white-space:nowrap}
-#app[data-anime-workout=true] .carbon-workout-head :is(.hud-left,.hud-right){min-width:0;display:flex;align-items:baseline;justify-content:space-between;gap:3px;text-align:left}
+#app[data-anime-workout=true] .carbon-workout-head .training-hud strong{color:#fffaf0;font-weight:950;font-style:italic;font-size:clamp(18px,5.3vw,26px);line-height:1.04;white-space:normal;overflow-wrap:anywhere}
+#app[data-anime-workout=true] .carbon-workout-head :is(.hud-left,.hud-right){min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:3px;text-align:left}
 #app[data-anime-workout=true] .carbon-workout-head .hud-right small{color:#fffaf0;font-size:.7em}
 #app[data-anime-workout=true] .carbon-workout-head .progress-bar{grid-row:3;grid-column:1/-1;background:#0007;height:5px;border:0}
 #app[data-anime-workout=true] .carbon-workout-head .progress-bar>div{background:#fffaf0}

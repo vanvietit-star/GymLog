@@ -74,11 +74,11 @@ async function run(){
  assert.equal(await page.evaluate(async()=>{const p=await Storage.readImport(new File([JSON.stringify({logs:[],bw:[{date:localDay(),kg:60}]})],'legacy.json'));return p.state.version===10&&p.state.weights[0].kg===60}),true);
  console.log('PASS safe date and import rejection/valid v9 import');
  // ZIP export and Replace recovery (real transactions with Blob photos).
- const dl=page.waitForEvent('download');await page.evaluate(()=>Storage.exportFile(S,'zip'));const zip=await dl;const bytes=Array.from(await fs.readFile(await zip.path()));
+ await page.bringToFront();const [zip]=await Promise.all([page.waitForEvent('download'),page.evaluate(()=>Storage.exportFile(S,'zip'))]);const bytes=Array.from(await fs.readFile(await zip.path()));
  assert.equal(await page.evaluate(async data=>{const p=await Storage.readImport(new File([new Uint8Array(data)],'roundtrip.zip'));return p.state.workouts.length===1&&p.state.draft.id==='sample-draft'&&p.photos.length===1},bytes),true);
  await page.evaluate(async()=>{S=await Storage.replaceOrMerge(S,{state:Storage.fresh(),photos:[]},'replace')});
  assert.equal(await page.evaluate(async()=>{const s=await Storage.getState();return !s.workouts.length&&!(await Storage.allPhotos()).length}),true);
- const dl2=page.waitForEvent('download');await page.evaluate(()=>Storage.exportRecovery());const backup=await dl2;const recovery=Array.from(await fs.readFile(await backup.path()));
+ const [backup]=await Promise.all([page.waitForEvent('download'),page.evaluate(()=>Storage.exportRecovery())]);const recovery=Array.from(await fs.readFile(await backup.path()));
  await page.evaluate(async data=>{const p=await Storage.readImport(new File([new Uint8Array(data)],'recovery.zip'));S=await Storage.replaceOrMerge(S,p,'replace');render()},recovery);
  assert.equal(await page.evaluate(async()=>JSON.stringify(await Storage.getState())),seeded,'recovered full state');
  assert.equal(await page.evaluate(async()=>!!(await Storage.getPhotos(['fixture-photo']))[0]?.blob),true);
@@ -102,12 +102,16 @@ async function run(){
  await page.locator('[data-ui=all]').click();
  assert.equal(await page.locator('.pixel-scene').first().evaluate(el=>getComputedStyle(el).animationName),'none');
  await page.locator('[data-ui=focus][data-index="0"]').click();
+ // Disable only entrance transforms for stable geometry; separately require no page scroll during motion.
+ await page.emulateMedia({reducedMotion:'reduce'});
  for(const width of [320,390,440]){
   await page.setViewportSize({width,height:956});
-  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'horizontal overflow at '+width);
+  const rects=await page.evaluate(()=>({page:document.documentElement.scrollWidth,viewport:innerWidth,overflow:[...document.querySelectorAll('#app button,#app input,#app .carbon-workout-head,#app .ex-title,#app .pixel-scene,#bottom-nav button')].filter(el=>el.getClientRects().length).map(el=>({name:el.className||el.dataset.action||el.tagName,left:Math.round(el.getBoundingClientRect().left),right:Math.round(el.getBoundingClientRect().right)})).filter(r=>r.left< -1||r.right>innerWidth+1)}));
+  assert.ok(rects.page<=rects.viewport&&rects.overflow.length===0,'horizontal overflow at '+width+': '+JSON.stringify(rects));
   assert.ok((await page.locator('.focus-ex:not([hidden]) [data-action=toggle-set]').first().boundingBox()).height>=44);
  }
  await page.setViewportSize({width:390,height:844});
+ await page.emulateMedia({reducedMotion:'no-preference'});
  console.log('PASS correct sprite selection, fallback, reduced motion, overview pause, OLED and 320/390/440px geometry');
 
  await page.evaluate(async()=>{const b=document.querySelector('[data-action=toggle-set][data-i="0"][data-j="0"]');await Promise.all([act(b),act(b)])});
