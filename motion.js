@@ -16,7 +16,7 @@ const P={fill:'#f7f4ef',shade:'#a63447',line:'#100d12',accent:'#ff5264'};
 function spring(t,stiffness=190,damping=13,mass=1){const w0=Math.sqrt(stiffness/mass),zeta=damping/(2*Math.sqrt(stiffness*mass)),wd=w0*Math.sqrt(1-zeta*zeta),b=zeta*w0/wd;return 1-Math.exp(-t*zeta*w0)*(Math.cos(wd*t)+b*Math.sin(wd*t));}
 function animate(el,frames,ms=240){if(!el||!allowed()||!el.isConnected||typeof el.animate!=='function')return;try{const a=el.animate(frames,{duration:ms,easing:'linear',fill:'none'});animations.add(a);a.onfinish=a.oncancel=()=>animations.delete(a);}catch(_){}}
 function squash(el,ms=450,amount=.23){const frames=Array.from({length:19},(_,i)=>{const p=i/18,s=i===18?1:1-amount*(1-spring(p*.72));return{offset:p,transform:`scale(${1/s**.65},${s})`};});animate(el,frames,ms);}
-function panel(el){if(!el)return;animate(el,[{opacity:.65,transform:'translateX(18px)'},{opacity:1,transform:'translateX(0)'}],210);}
+function panel(el){if(!el)return;const focus=el.matches('.focus-ex');animate(el,[{opacity:.65,transform:focus?'translateY(4px)':'translateX(18px)'},{opacity:1,transform:'none'}],210);}
 function center(el){if(!el)return null;const r=el.getBoundingClientRect();if(!r.width||!r.height)return null;return{x:r.left+r.width/2,y:r.top+r.height/2};}
 function size(){const d=Math.min(2,devicePixelRatio||1);canvas.width=Math.max(1,Math.round(innerWidth*d));canvas.height=Math.max(1,Math.round(innerHeight*d));ctx=canvas.getContext('2d');if(ctx)ctx.setTransform(d,0,0,d,0,0);g=ctx;}
 function clear(){cancelAnimationFrame(raf);raf=0;live=[];canvas.hidden=true;status.hidden=true;clearTimeout(statusTimer);for(const a of animations)a.cancel();animations.clear();}
@@ -40,3 +40,4 @@ new MutationObserver(()=>{const open=toast.style.display!=='none'&&toast.textCon
 new MutationObserver(()=>{if(!modal.hidden)clear();}).observe(modal,{attributes:true,attributeFilter:['hidden']});document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();});addEventListener('resize',()=>{if(raf)clear();});if(reduce.addEventListener)reduce.addEventListener('change',()=>{if(reduce.matches)clear();});else if(reduce.addListener)reduce.addListener(()=>{if(reduce.matches)clear();});
 window.GymMotion={afterRender,panel,clear};if(typeof S!=='undefined'&&S)afterRender();
 })();
+

@@ -102,8 +102,15 @@ async function run(){
  await page.locator('[data-ui=all]').click();
  assert.equal(await page.locator('.pixel-scene').first().evaluate(el=>getComputedStyle(el).animationName),'none');
  await page.locator('[data-ui=focus][data-index="0"]').click();
- // Disable only entrance transforms for stable geometry; separately require no page scroll during motion.
+ // The focus transition itself must never move the card horizontally beyond the viewport.
+ await page.setViewportSize({width:320,height:956});
+ await page.locator('[data-ui=focus][data-index="1"]').click();
+ await page.locator('[data-ui=focus][data-index="0"]').click();
+ assert.equal(await page.locator('.focus-ex:not([hidden])').evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth}),true,'focus animation stays inside viewport');
+ // Verify settled geometry with system motion disabled.
  await page.emulateMedia({reducedMotion:'reduce'});
+ await page.waitForFunction(()=>matchMedia('(prefers-reduced-motion: reduce)').matches);
+ await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
  for(const width of [320,390,440]){
   await page.setViewportSize({width,height:956});
   const rects=await page.evaluate(()=>({page:document.documentElement.scrollWidth,viewport:innerWidth,overflow:[...document.querySelectorAll('#app button,#app input,#app .carbon-workout-head,#app .ex-title,#app .pixel-scene,#bottom-nav button')].filter(el=>el.getClientRects().length).map(el=>({name:el.className||el.dataset.action||el.tagName,left:Math.round(el.getBoundingClientRect().left),right:Math.round(el.getBoundingClientRect().right)})).filter(r=>r.left< -1||r.right>innerWidth+1)}));
