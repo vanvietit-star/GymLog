@@ -1,0 +1,23 @@
+name: Carbon UI screenshots
+on:
+  push:
+    branches: ['preview/carbon-v11.5.0-screenshots']
+permissions:
+  contents: read
+jobs:
+  screenshots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.65.2
+      - run: npx playwright install --with-deps webkit
+      - run: node tests/carbon-preview.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GymLog-v11.5.0-screenshots
+          path: screenshots/
+          retention-days: 7
