@@ -39,7 +39,7 @@ body:has(#app[data-anime-workout=true]){
  padding-top:var(--carbon-safe-top);
  padding-bottom:calc(var(--carbon-footer) + var(--carbon-dock-space))
 }
-body:has(#app[data-anime-workout=true]):has(#rest-dock:not([hidden])){--carbon-dock-space:72px}
+body:has(#app[data-anime-workout=true]):has(#rest-dock:not([hidden])){--carbon-dock-space:68px}
 body:has(#app[data-anime-workout=true]) #bottom-nav{min-height:var(--carbon-footer);padding-bottom:max(8px,var(--carbon-safe-bottom))}
 body:has(#app[data-anime-workout=true]) #rest-dock{bottom:calc(var(--carbon-footer) + 4px)}
 body:has(#app[data-anime-workout=true])::before,body:has(#app[data-anime-workout=true])::after{height:calc(var(--carbon-safe-top) + 24px)}
@@ -142,5 +142,8 @@ body:has(#app[data-anime-workout=true]) #rest-dock .row{gap:1px;flex-shrink:0;al
 body:has(#app[data-anime-workout=true]) #rest-dock [data-action=timer-stop]{min-width:80px;border:1px solid #fffaf0;border-radius:5px;background:#000;color:#fffaf0;padding-inline:8px;font-size:14px}
 .carbon-rest-menu{order:2;position:relative}
 .carbon-rest-actions{min-width:110px}
+/* Keep three working rows above the rest HUD without shrinking any hit target. */
+body:has(#app[data-anime-workout=true]):has(#rest-dock:not([hidden])) #app .focus-ex:has(.set-table:not(.header) ~ .set-table:not(.header) ~ .set-table:not(.header)) .pixel-scene{width:clamp(90px,28vw,124px);flex-basis:clamp(90px,28vw,124px)}
+body:has(#app[data-anime-workout=true]):has(#rest-dock:not([hidden])) #app .focus-ex:has(.set-table:not(.header) ~ .set-table:not(.header) ~ .set-table:not(.header)) .set-table:not(.header){padding-block:2px}
 @media(max-width:360px){#app[data-anime-workout=true] .carbon-workout-head{margin-inline:-11px;padding-inline:11px;gap:5px;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}#app[data-anime-workout=true] .carbon-workout-head .training-hud{padding-left:6px}#app[data-anime-workout=true] .set-table{grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) 44px;gap:5px}.pixel-scene{width:90px;flex-basis:90px}.carbon-ex-links{gap:4px;font-size:11px}body:has(#app[data-anime-workout=true]) #rest-dock{width:calc(100% - 22px)}body:has(#app[data-anime-workout=true]) #rest-dock>div:first-child{gap:5px}body:has(#app[data-anime-workout=true]) #rest-dock>div:first-child>.tiny{min-width:55px}body:has(#app[data-anime-workout=true]) #rest-dock [data-action=timer-stop]{min-width:62px;padding-inline:4px;font-size:12px}.carbon-brand small{display:block}.carbon-plan h1{font-size:24px}}
 @media print{body::before,body::after{display:none!important}}

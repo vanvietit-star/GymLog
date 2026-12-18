@@ -19,7 +19,7 @@ async function run(){
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const origin='http://127.0.0.1:'+server.address().port,url=origin+'/GymLog/';
  const profile=await fs.mkdtemp(path.join(os.tmpdir(),'gymlog-e2e-'));
- const context=await engine.launchPersistentContext(profile,{headless:true,viewport:{width:390,height:844},deviceScaleFactor:process.argv[2]==='webkit'?2:1,acceptDownloads:true,serviceWorkers:'allow'});
+ const context=await engine.launchPersistentContext(profile,{headless:true,viewport:{width:390,height:844},acceptDownloads:true,serviceWorkers:'allow'});
  try{
 
  const errors=[];const track=p=>{p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());return p};
