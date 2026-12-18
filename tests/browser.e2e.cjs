@@ -19,7 +19,7 @@ async function run(){
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const origin='http://127.0.0.1:'+server.address().port,url=origin+'/GymLog/';
  const profile=await fs.mkdtemp(path.join(os.tmpdir(),'gymlog-e2e-'));
- const context=await engine.launchPersistentContext(profile,{headless:true,viewport:{width:390,height:844},acceptDownloads:true,serviceWorkers:'allow'});
+ const context=await engine.launchPersistentContext(profile,{headless:true,viewport:{width:390,height:844},hasTouch:true,acceptDownloads:true,serviceWorkers:'allow'});
  try{
 
  const errors=[];const track=p=>{p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());return p};
@@ -99,7 +99,12 @@ async function run(){
  await page.locator('[data-ui=next]').click();assert.equal(await scene.getAttribute('data-pixel'),'chest-machine');
  await page.locator('[data-ui=next]').click();assert.equal(await scene.count(),0,'unsupported exercise retains original guide without wrong sprite');
  assert.ok(await page.locator('.focus-ex:not([hidden]) [data-action=show-guide]').isVisible());
- await page.locator('.carbon-session-menu summary').click();
+ // A menu that covers the next-exercise control must dismiss on an outside touch.
+ await page.locator('.carbon-session-menu summary').tap();
+ assert.ok(await page.locator('.carbon-session-tools').isVisible());
+ await page.locator('.carbon-plan').tap();
+ await page.locator('.carbon-session-tools').waitFor({state:'hidden',timeout:2000});
+ await page.locator('.carbon-session-menu summary').tap();
  await page.locator('[data-ui=all]').click();
  await page.locator('.carbon-session-menu summary').click();
  assert.equal(await page.locator('.pixel-scene').first().evaluate(el=>getComputedStyle(el).animationName),'none');
