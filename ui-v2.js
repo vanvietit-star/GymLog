@@ -24,24 +24,41 @@ viewWorkout=function(){
  const prefix=completed.findIndex(v=>!v);
  const linePct=Math.min(100,(prefix<0?completed.length:prefix)*100/Math.max(1,completed.length-1));
  const dom=parse(original.workout()),cards=[...dom.querySelectorAll('.exercise')];
+ const config=d.trainingSnapshot||Training.config(S),rir=Training.rir(config);
  cards.forEach((el,i)=>{
   el.classList.add('focus-ex');el.dataset.exerciseIndex=i;el.hidden=!allExercises&&i!==focus;
-  const tag=document.createElement('div');tag.className='exercise-tag';
-  tag.innerHTML=`<span>BÀI ${pad(i+1)} / ${pad(cards.length)}</span><span>${Training.done(d.exercises[i]).length}/${Training.working(d.exercises[i]).length} SET</span>`;
-  el.prepend(tag);
-  const head=el.querySelector('.card-row'),ex=d.exercises[i],guide=head?.querySelector('[data-action=show-guide]');
-  if(head){head.classList.add('carbon-ex-head');if(guide){guide.textContent='Hướng dẫn ↗';guide.classList.add('carbon-guide');head.querySelector('.grow')?.append(guide);}head.insertAdjacentHTML('beforeend',pixelScene(ex.id));}
-  const table=el.querySelector('.set-table.header');
-  if(table){
-   const label=table.children[1];if(label&&ex.unit==='kg mỗi tay')label.textContent='kg mỗi tay';
-   const note=el.querySelector('.small-note'),last=[...el.querySelectorAll('.set-table')].at(-1);
-   if(note&&last)last.after(note);
+  const ex=d.exercises[i],head=el.querySelector('.card-row'),guide=head?.querySelector('[data-action=show-guide]');
+  const suggestion=smartSuggestion(ex,config),previous=suggestion.prev?.sets.at(-1);
+  const links=document.createElement('div');links.className='carbon-ex-links';
+  const last=document.createElement('span');last.className='carbon-previous';
+  last.textContent=previous?'Lần trước '+(ex.unit==='giây'?fmt(previous.r)+' giây':fmt(previous.w)+' kg × '+fmt(previous.r)):'Chưa có lịch sử';
+  if(suggestion.prev)last.title='Set cuối của lần tập trước · '+humanDay(suggestion.prev.date);
+  links.append(last);
+  if(head){
+   head.classList.add('carbon-ex-head');
+   const copy=head.querySelector('.grow');
+   const tag=document.createElement('div');tag.className='exercise-tag';
+   tag.textContent='Bài '+(i+1)+'/'+cards.length;
+   copy.prepend(tag);
+   const meta=copy.querySelector('.ex-meta');
+   if(meta)meta.textContent=(ex.group?ex.group+' · ':'')+Training.working(ex).length+' × '+ex.reps+(ex.unit==='giây'?' giây':'');
+   const target=document.createElement('div');target.className='carbon-ex-rir';target.textContent='RIR '+rir;copy.append(target);
+   if(guide){guide.textContent='Hướng dẫn';guide.classList.add('carbon-guide');guide.insertAdjacentHTML('afterbegin',svg('<path d="M12 5c-3-3-7-3-10-2v15c4-1 7-1 10 2 3-3 6-3 10-2V3c-3-1-7-1-10 2v15"/>'));links.append(guide);}
+   head.insertAdjacentHTML('beforeend',pixelScene(ex.id));
+   head.after(links);
   }
-  // Preserve all original actions and help text; collapse only secondary controls.
+  const table=el.querySelector('.set-table.header');
+  if(table&&ex.unit==='kg mỗi tay'&&table.children[1])table.children[1].textContent='kg mỗi tay';
+  // The compact summary is read-only. Keep the complete advice, historical sets and all existing action buttons.
   const tools=document.createElement('details');tools.className='carbon-tools';tools.dataset.toolsIndex=i;
   tools.open=expandedTools.has(i);
-  const summary=document.createElement('summary');summary.textContent='Tùy chỉnh bài tập';tools.append(summary);
-  for(const node of [...el.children])if(node.matches('.row,.tiny'))tools.append(node);
+  const summary=document.createElement('summary');summary.setAttribute('aria-label','Smart Weight và tùy chỉnh bài tập');
+  const advice=smartAdvice(suggestion,config);
+  const singleWeight=previous&&['kg','kg mỗi tay'].includes(ex.unit)&&suggestion.prev.sets.every(set=>set.w===previous.w);
+  const concise=config.enabled&&config.phase===1?(singleWeight?fmt(previous.w)+' kg lần trước · ':'')+'Ưu tiên kỹ thuật, không tự tăng tải.':advice;
+  summary.innerHTML=svg('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="m12 12 9-9m-4 0h4v4"/>')+`<span><b>Smart Weight:</b> ${ehtml(concise)}</span><span class="carbon-more" aria-hidden="true">⋯</span>`;
+  tools.append(summary);
+  for(const node of [...el.children])if(node.matches('.small-note,.row,.tiny'))tools.append(node);
   el.append(tools);
  });
  return `<div class="carbon-workout-head">
@@ -49,7 +66,6 @@ viewWorkout=function(){
    <div class="carbon-brand">GymLog VIETNE <small>${APP_VERSION}</small></div>
    <div class="carbon-edition">CARBON PERFORMANCE</div>
    <h1>${ehtml(d.planName)}</h1>
-   <div class="carbon-rir">RIR ${ehtml(Training.rir(d.trainingSnapshot||{enabled:false}))} · chỉ tick set đã thực hiện</div>
   </header>
   <section class="training-hud">
    <div class="hud-left"><span class="micro">Đã tập</span><strong id="elapsed">${elapsed(d.startedAt)}</strong></div>
@@ -60,14 +76,33 @@ viewWorkout=function(){
  <div class="workout-selector"><div class="exercise-selector" style="--exercise-count:${Math.max(1,Math.min(6,cards.length))};--track-inset:${50/Math.max(1,Math.min(6,cards.length))}%;--track-progress:${linePct}%" aria-label="Chọn bài tập">${d.exercises.map((e,i)=>`<button type="button" data-ui="focus" data-index="${i}" aria-label="Bài ${i+1}: ${ehtml(e.name)}${completed[i]?', hoàn thành':''}" aria-pressed="${!allExercises&&i===focus}" class="${completed[i]?'is-done':''}">${completed[i]?'✓':i+1}</button>`).join('')}</div></div>
  <div class="focus-deck">${cards.map(e=>e.outerHTML).join('')}</div>
 
- <div class="focus-controls"><button type="button" data-ui="prev" ${focus===0?'disabled':''}>← Bài trước</button><button type="button" data-ui="next" ${focus===d.exercises.length-1?'disabled':''}>Bài tiếp →</button></div>
- <div class="finish-block"><details class="carbon-session-menu"><summary>Tùy chọn ⋯</summary><div class="carbon-session-tools"><button type="button" data-ui="all" class="btn-small btn-ghost" aria-pressed="${allExercises}">${allExercises?'Một bài':'Tất cả bài'}</button>${b('cancel-workout','Hủy buổi','btn-danger btn-small')}</div></details>${b('finish-workout','HOÀN THÀNH BUỔI TẬP ✓','btn-primary btn-wide')}</div>`;
+ <div class="focus-controls"><button type="button" data-ui="prev" ${focus===0?'disabled':''}>‹ Bài trước</button><button type="button" data-ui="next" ${focus===d.exercises.length-1?'disabled':''}>Bài tiếp ›</button></div>
+ <div class="finish-block"><details class="carbon-session-menu"><summary aria-label="Tùy chọn buổi tập">⋯</summary><div class="carbon-session-tools"><button type="button" data-ui="all" class="btn-small btn-ghost" aria-pressed="${allExercises}">${allExercises?'Một bài':'Tất cả bài'}</button>${b('cancel-workout','Hủy buổi','btn-danger btn-small')}</div></details>${b('finish-workout','Hoàn thành buổi tập','btn-primary btn-wide')}</div>`;
 };
 root.addEventListener('toggle',event=>{
  const el=event.target;
  if(!el.matches?.('.carbon-tools')||!el.isConnected||S.draft?.id!==focusId)return;
  const i=Number(el.dataset.toolsIndex);if(el.open)expandedTools.add(i);else expandedTools.delete(i);
 },true);
+
+// Keep the original timer and action buttons. Only group the adjustment actions while on workout screen.
+const originalDrawTimer=drawTimer;
+drawTimer=function(){
+ const result=originalDrawTimer.apply(this,arguments),dock=document.getElementById('rest-dock');
+ const row=dock?.querySelector('.row');if(!row)return result;
+ const menu=row.querySelector('.carbon-rest-menu'),active=root.dataset.animeWorkout==='true';
+ if(active&&!dock.hidden&&!menu){
+  const minuteButtons=[...row.querySelectorAll('[data-action=timer-minus],[data-action=timer-plus]')];
+  if(minuteButtons.length===2){
+   const details=document.createElement('details');details.className='carbon-rest-menu';
+   const summary=document.createElement('summary');summary.textContent='⋯';summary.setAttribute('aria-label','Điều chỉnh thời gian nghỉ');
+   const panel=document.createElement('div');panel.className='carbon-rest-actions';panel.append(...minuteButtons);
+   details.append(summary,panel);row.prepend(details);
+  }
+ }else if(!active&&menu){menu.before(...menu.querySelectorAll('button'));menu.remove();}
+ if(dock.hidden){const details=row.querySelector('.carbon-rest-menu');if(details)details.open=false;}
+ return result;
+};
 
 function selectFocus(index,showAll=false){if(!S.draft||ui.tab!=='home'||!ui.working)return;focus=Math.max(0,Math.min(index,S.draft.exercises.length-1));allExercises=showAll;root.querySelectorAll('[data-exercise-index]').forEach(el=>el.hidden=!allExercises&&Number(el.dataset.exerciseIndex)!==focus);root.querySelectorAll('[data-ui=focus]').forEach(el=>el.setAttribute('aria-pressed',String(!allExercises&&Number(el.dataset.index)===focus)));const a=root.querySelector('[data-ui=all]');if(a){a.setAttribute('aria-pressed',String(allExercises));a.textContent=allExercises?'Một bài':'Tất cả bài';}const prev=root.querySelector('[data-ui=prev]'),next=root.querySelector('[data-ui=next]');if(prev)prev.disabled=focus===0;if(next)next.disabled=focus===S.draft.exercises.length-1;if(!allExercises)window.GymMotion?.panel(root.querySelector('[data-exercise-index="'+focus+'"]'));}
 root.addEventListener('click',event=>{const b=event.target.closest('[data-ui]');if(!b||b.disabled)return;switch(b.dataset.ui){case 'focus':selectFocus(Number(b.dataset.index));break;case 'all':selectFocus(focus,!allExercises);break;case 'prev':selectFocus(focus-1);break;case 'next':selectFocus(focus+1);break;}});

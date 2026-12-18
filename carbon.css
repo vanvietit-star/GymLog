@@ -39,57 +39,62 @@ body:has(#app[data-anime-workout=true]){
  padding-top:var(--carbon-safe-top);
  padding-bottom:calc(var(--carbon-footer) + var(--carbon-dock-space))
 }
-body:has(#app[data-anime-workout=true]):has(#rest-dock:not([hidden])){--carbon-dock-space:64px}
+body:has(#app[data-anime-workout=true]):has(#rest-dock:not([hidden])){--carbon-dock-space:72px}
 body:has(#app[data-anime-workout=true]) #bottom-nav{min-height:var(--carbon-footer);padding-bottom:max(8px,var(--carbon-safe-bottom))}
 body:has(#app[data-anime-workout=true]) #rest-dock{bottom:calc(var(--carbon-footer) + 4px)}
 body:has(#app[data-anime-workout=true])::before,body:has(#app[data-anime-workout=true])::after{height:calc(var(--carbon-safe-top) + 24px)}
 body #app[data-anime-workout=true]{display:flex;flex-direction:column;min-height:calc(100dvh - var(--carbon-safe-top) - var(--carbon-footer) - var(--carbon-dock-space));padding-top:2px;padding-bottom:7px}
-#app[data-anime-workout=true] .carbon-workout-head{position:relative;display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);align-items:center;gap:12px;margin:0 -16px 3px;padding:12px 16px 15px;isolation:isolate}
+#app[data-anime-workout=true] .carbon-workout-head{position:relative;display:grid;grid-template-columns:minmax(0,1.68fr) minmax(0,1fr);align-items:center;gap:12px;margin:0 -16px 3px;padding:10px 16px 19px;isolation:isolate}
 .carbon-workout-head:before{content:"";position:absolute;inset:0;background:#eb173b;clip-path:polygon(100% 0,100% 86%,54% 100%,74% 21%,96% 0);z-index:-1;pointer-events:none}
 .carbon-workout-head:after{content:"";position:absolute;left:0;right:36%;bottom:0;height:19px;background:#eb173b;clip-path:polygon(0 61%,57% 13%,43% 72%,100% 0,96% 52%,21% 100%,34% 64%,0 100%);pointer-events:none}
-.carbon-plan{min-width:0;position:relative;align-self:center;transform:skewY(-3.5deg)}
-.carbon-brand{font-weight:950;font-style:italic;line-height:1.1;font-size:clamp(15px,4.5vw,21px);letter-spacing:-.04em}
+.carbon-plan{min-width:0;position:relative;align-self:center;transform:skewY(-5deg)}
+.carbon-brand{font-weight:950;font-style:italic;line-height:1.1;font-size:clamp(15px,4.6vw,22px);letter-spacing:-.04em}
 .carbon-brand small{color:#ff5367;font-style:normal;font-size:9px;font-weight:750;white-space:nowrap;letter-spacing:0}
 .carbon-edition{font-size:clamp(9px,2.4vw,12px);font-style:italic;letter-spacing:.14em;line-height:1.3;padding:3px 0 6px;position:relative}
 .carbon-edition:after{content:"";position:absolute;bottom:0;left:0;width:85%;height:4px;background:#eb173b;clip-path:polygon(0 0,100% 0,0 100%)}
-.carbon-plan h1{font-size:clamp(24px,7vw,39px);font-style:italic;font-weight:950;text-transform:uppercase;line-height:1.06;letter-spacing:-.065em;margin:8px 0 3px;overflow-wrap:break-word}
-.carbon-rir{font-size:10px;line-height:1.3;color:#d9d4d0;transform:skewY(3.5deg)}
+.carbon-plan h1{font-size:clamp(24px,8.1vw,43px);font-style:italic;font-weight:950;text-transform:uppercase;line-height:1.06;letter-spacing:-.065em;margin:8px 0 0;overflow-wrap:break-word}
 #app[data-anime-workout=true] .carbon-workout-head .training-hud{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;padding:9px 0 3px 12px;border:0;background:transparent;align-content:center;color:#fffaf0;overflow:visible}
 #app[data-anime-workout=true] .carbon-workout-head .training-hud:before{content:"";position:absolute;left:-13px;top:3%;height:92%;width:2px;background:#fffaf0;transform:skewX(-19deg)}
-#app[data-anime-workout=true] .carbon-workout-head .training-hud:after{display:none}
-#app[data-anime-workout=true] .carbon-workout-head .training-hud .micro{color:#fffaf0;font-size:12px;font-style:italic;font-weight:750;line-height:1.15;letter-spacing:0}
-#app[data-anime-workout=true] .carbon-workout-head .training-hud strong{color:#fffaf0;font-weight:950;font-style:italic;font-size:clamp(24px,7.8vw,40px);line-height:1;letter-spacing:-.04em;white-space:normal;overflow-wrap:anywhere}
+#app[data-anime-workout=true] .carbon-workout-head .training-hud:after{display:block;position:absolute;inset:auto -16px -16px auto;width:90%;height:13px;background:#fffaf0;clip-path:polygon(100% 0,100% 50%,0 100%);pointer-events:none}
+#app[data-anime-workout=true] .carbon-workout-head .training-hud .micro{color:#fffaf0;font-size:13px;font-style:italic;font-weight:750;line-height:1.15;letter-spacing:0}
+#app[data-anime-workout=true] .carbon-workout-head .training-hud strong{color:#fffaf0;font-weight:950;font-style:italic;font-size:clamp(24px,8.5vw,42px);line-height:1;letter-spacing:-.04em;white-space:normal;overflow-wrap:anywhere}
 #app[data-anime-workout=true] .carbon-workout-head :is(.hud-left,.hud-right){min-width:0;display:grid;gap:2px;text-align:left;padding:0;justify-content:start}
-#app[data-anime-workout=true] .carbon-workout-head .hud-right strong{font-size:clamp(20px,6.1vw,31px)}
+#app[data-anime-workout=true] .carbon-workout-head .hud-right strong{font-size:clamp(20px,6.7vw,32px)}
 #app[data-anime-workout=true] .carbon-workout-head .hud-right small{color:#fffaf0;font-size:1em}
-#app[data-anime-workout=true] .carbon-workout-head .progress-bar{grid-row:3;grid-column:1/-1;background:#0007;height:3px;border:0;margin:3px 0 0}
+#app[data-anime-workout=true] .carbon-workout-head .progress-bar{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);border:0;margin:0}
 #app[data-anime-workout=true] .carbon-workout-head .progress-bar>div{background:#fffaf0}
 #app[data-anime-workout=true] .workout-selector{gap:0;margin:4px 0 6px;align-items:center}
 #app[data-anime-workout=true] .exercise-selector{gap:0;position:relative;isolation:isolate;grid-template-columns:repeat(var(--exercise-count,6),minmax(0,1fr))}
 .exercise-selector:has(button:nth-child(7)):before{display:none}
 .exercise-selector:before{content:"";position:absolute;top:calc(50% - 1.5px);height:3px;left:var(--track-inset,8.333%);right:var(--track-inset,8.333%);background:linear-gradient(to right,#60cf82 var(--track-progress,0%),#666 var(--track-progress,0%));z-index:-1}
 #app[data-anime-workout=true] .exercise-selector button{background:transparent;color:#fffaf0;box-shadow:none;display:grid;place-items:center;min-height:44px;min-width:0;width:100%;border:0;border-radius:0;font-size:15px;font-weight:850;font-variant-numeric:tabular-nums;position:relative;isolation:isolate}
-#app[data-anime-workout=true] .exercise-selector button:before{content:"";position:absolute;z-index:-1;width:34px;height:34px;max-width:85%;max-height:85%;aspect-ratio:1;border:1.5px solid #fffaf0;border-radius:50%;background:#000}
+#app[data-anime-workout=true] .exercise-selector button:before{content:"";position:absolute;z-index:-1;width:36px;height:36px;max-width:85%;max-height:85%;aspect-ratio:1;border:1.5px solid #fffaf0;border-radius:50%;background:#000}
 #app[data-anime-workout=true] .exercise-selector button.is-done{color:#000}
 #app[data-anime-workout=true] .exercise-selector button.is-done:before{background:#60cf82;border-color:#60cf82}
 #app[data-anime-workout=true] .exercise-selector button[aria-pressed=true]:not(.is-done){color:#fffaf0}
 #app[data-anime-workout=true] .exercise-selector button[aria-pressed=true]:not(.is-done):before{background:#eb173b;border-color:#eb173b}
 #app[data-anime-workout=true] .exercise-selector button.is-done[aria-pressed=true]:before{outline:2px solid #eb173b;outline-offset:2px}
 #app[data-anime-workout=true] .focus-ex{background:#000;border:0;border-radius:0;padding:0;margin:0;box-shadow:none}
-#app[data-anime-workout=true] .exercise-tag{background:transparent;color:#fffaf0;margin:0;padding:0 0 3px 11px;letter-spacing:.08em;font-size:11px}
-#app[data-anime-workout=true] .carbon-ex-head{position:relative;align-items:center;gap:7px;min-height:94px;padding:0 0 4px 12px;border-left:4px solid #eb173b}
-#app[data-anime-workout=true] .exercise .ex-title{font-size:clamp(22px,6.3vw,32px);line-height:1.06;font-style:italic;letter-spacing:-.05em}
-#app[data-anime-workout=true] .exercise .ex-meta{color:#e3ddda;font-size:12px;line-height:1.3}
-#app[data-anime-workout=true] .carbon-guide{display:inline-flex;align-items:center;justify-content:flex-start;padding:0;margin-top:0;border:0;background:none;color:#fffaf0;min-height:44px;text-decoration:underline;font-size:12px}
-.pixel-scene{flex:0 0 clamp(82px,28vw,124px);width:clamp(82px,28vw,124px);aspect-ratio:1;display:block;background-image:var(--pixel-image);background-repeat:no-repeat;background-size:300% 100%;background-position:0 0;image-rendering:pixelated;animation:carbon-pixel 1560ms steps(1,end) infinite;pointer-events:none}
+#app[data-anime-workout=true] .exercise-tag{background:transparent;color:#fffaf0;margin:0;padding:0;letter-spacing:0;font-size:15px;line-height:1.1;font-style:italic;font-weight:750}
+#app[data-anime-workout=true] .carbon-ex-head{position:relative;align-items:center;gap:8px;min-height:94px;padding:2px 0 0 10px;border:0}
+.carbon-ex-head:before{content:"";position:absolute;left:0;top:3px;width:7px;height:clamp(46px,15vw,66px);background:#eb173b;transform:skewX(-13deg);pointer-events:none}
+#app[data-anime-workout=true] .exercise .ex-title{font-size:clamp(23px,7vw,36px);line-height:1.04;font-style:italic;letter-spacing:-.05em;margin:3px 0}
+#app[data-anime-workout=true] .exercise .ex-meta,#app[data-anime-workout=true] .carbon-ex-rir{color:#e3ddda;font-size:14px;line-height:1.3;font-weight:500;overflow-wrap:anywhere}
+.carbon-ex-rir{margin-top:2px}
+.carbon-ex-links{display:flex;align-items:center;gap:9px;min-height:44px;padding-inline:5px;color:#e3ddda;font-size:12px;line-height:1.25}
+.carbon-previous{flex:1 1 0;min-width:0;overflow-wrap:break-word}
+#app[data-anime-workout=true] .carbon-guide{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 6px 0 10px;margin:0;border:0;border-left:1px solid #6e6a68;border-radius:0;background:none;color:#fffaf0;min-height:44px;text-decoration:underline;font-size:13px;white-space:nowrap;box-shadow:none}
+.carbon-guide svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.pixel-scene{flex:0 0 clamp(90px,31vw,138px);width:clamp(90px,31vw,138px);aspect-ratio:1;display:block;background-image:var(--pixel-image);background-repeat:no-repeat;background-size:300% 100%;background-position:0 0;image-rendering:pixelated;animation:carbon-pixel 1560ms steps(1,end) infinite;pointer-events:none}
 @keyframes carbon-pixel{0%{background-position:0 0}32.0513%{background-position:50% 0}50%{background-position:100% 0}82.0513%{background-position:50% 0}100%{background-position:0 0}}
 /* Only the one focused exercise moves; all-exercise overview is static. */
 .focus-ex[hidden] .pixel-scene,#app:has([data-ui=all][aria-pressed=true]) .pixel-scene,body[data-sakuga=off] .pixel-scene{animation:none!important}
 @media(prefers-reduced-motion:reduce){.pixel-scene{animation:none!important}}
-#app[data-anime-workout=true] .set-table{grid-template-columns:36px minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;border-top:1px solid #8a8684;padding:3px 0;margin:0}
+#app[data-anime-workout=true] .set-table{grid-template-columns:minmax(32px,.65fr) minmax(0,1.4fr) minmax(0,1.4fr) minmax(44px,.65fr);gap:8px;border-top:1px solid #8a8684;padding:3px 0;margin:0}
 #app[data-anime-workout=true] .set-table.mt8{margin-top:0}
-#app[data-anime-workout=true] .set-table.header{padding:3px 0;color:#fffaf0;font-size:12px;text-align:center;letter-spacing:0}
-#app[data-anime-workout=true] .set-table input{height:44px;min-height:44px;background:#000;border:1.5px solid #dcd7d0;color:#fffaf0;border-radius:6px;font-size:17px}
+#app[data-anime-workout=true] .set-table.header{padding:5px 0;color:#fffaf0;font-size:14px;text-align:center;letter-spacing:0}
+#app[data-anime-workout=true] .set-table input{height:44px;min-height:44px;background:#000;border:1.5px solid #dcd7d0;color:#fffaf0;border-radius:6px;font-size:19px;width:100%;max-width:132px;justify-self:center;appearance:textfield}
+#app[data-anime-workout=true] .set-table input::-webkit-inner-spin-button,#app[data-anime-workout=true] .set-table input::-webkit-outer-spin-button{appearance:none;margin:0}
 #app[data-anime-workout=true] .set-table input:focus{border-color:#eb173b;outline:1px solid #eb173b}
 #app[data-anime-workout=true] .set-table button{height:44px;min-height:44px;background:none;border:0;box-shadow:none;position:relative;color:transparent}
 #app[data-anime-workout=true] .set-table button:before{content:"";position:absolute;width:22px;height:22px;left:50%;top:50%;transform:translate(-50%,-50%);border:1.6px solid #fffaf0;border-radius:4px}
@@ -97,30 +102,45 @@ body #app[data-anime-workout=true]{display:flex;flex-direction:column;min-height
 #app[data-anime-workout=true] .set-table.complete button:before{border-color:#60cf82}
 #app[data-anime-workout=true] .set-table.complete input{border-color:#60cf82}
 #app[data-anime-workout=true] .exercise .small-note{border-top:1px solid #8a8684;background:#000;color:#e3ddda;padding:5px 4px;line-height:1.35;margin:0;font-size:11px}
-#app[data-anime-workout=true] .carbon-tools{border-top:1px solid #514e50;border-bottom:1px solid #514e50}
-.carbon-tools summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;cursor:pointer;font-size:13px;font-weight:750;list-style:none;padding-inline:4px}
-.carbon-tools summary::-webkit-details-marker{display:none}
-.carbon-tools summary:after{content:"+";font-size:22px;color:#ff5367}
-.carbon-tools[open] summary:after{content:"−"}
+#app[data-anime-workout=true] .carbon-tools{border-top:1px solid #8a8684;border-bottom:1px solid #8a8684}
+.carbon-tools summary{display:grid;grid-template-columns:24px minmax(0,1fr) 44px;align-items:center;gap:7px;min-height:48px;cursor:pointer;font-size:13px;line-height:1.32;list-style:none;padding:5px 2px;color:#e3ddda}
+.carbon-tools summary::-webkit-details-marker,.carbon-session-menu summary::-webkit-details-marker,.carbon-rest-menu summary::-webkit-details-marker{display:none}
+.carbon-tools summary>b,.carbon-tools summary b{color:#fffaf0}
+.carbon-tools summary svg{width:24px;height:24px;stroke:#fffaf0;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.carbon-more{font-size:24px;color:#fffaf0;min-width:44px;min-height:44px;display:grid;place-items:center}
+.carbon-tools[open] .carbon-more{color:#ff5367}
 .carbon-tools .row{margin:4px 0;flex-wrap:wrap}
 .carbon-tools .row:empty{display:none}
 .carbon-tools .row>button{min-height:44px;max-width:100%;white-space:normal}
 .carbon-tools .tiny{margin:4px 0 8px}
-/* Secondary session actions share the footer rather than taking their own row. */
-.carbon-session-menu{min-width:0;grid-column:1;grid-row:1;align-self:start}
-.carbon-session-menu summary{grid-column:1;grid-row:1;min-height:44px;display:grid;place-items:center;border:1px solid #817d7e;border-radius:4px;font-size:12px;font-weight:750;cursor:pointer;list-style:none;padding-inline:5px;text-align:center}
-.carbon-session-menu summary::-webkit-details-marker{display:none}
-.carbon-session-menu:not([open]) .carbon-session-tools{display:none}
-.carbon-session-tools{display:flex;flex-direction:column;gap:2px;align-items:stretch}
-.carbon-session-tools button{min-height:44px;background:transparent;border:0;font-size:12px;color:#d9d4d0;padding:5px 8px;text-decoration:underline}
+/* Angled visual buttons, with rectangular accessible hit targets. */
+#app[data-anime-workout=true] .focus-controls{gap:7px;margin:auto 0 0;padding-top:8px}
+#app[data-anime-workout=true] .focus-controls button{position:relative;isolation:isolate;min-height:46px;border:0;border-radius:0;background:transparent;color:#fffaf0;box-shadow:none;padding-inline:14px;font-size:16px}
+#app[data-anime-workout=true] .focus-controls button:before,#app[data-anime-workout=true] .focus-controls button:after{content:"";position:absolute;inset:1px 5px;transform:skewX(-13deg);border-radius:4px;z-index:-1;pointer-events:none}
+#app[data-anime-workout=true] .focus-controls button:before{background:#fffaf0}
+#app[data-anime-workout=true] .focus-controls button:after{inset:3px 7px;background:#000}
+#app[data-anime-workout=true] .focus-controls button[data-ui=next]:before,#app[data-anime-workout=true] .focus-controls button[data-ui=next]:after{background:#eb173b}
+#app[data-anime-workout=true] .focus-controls button:disabled{opacity:.42}
+#app[data-anime-workout=true] .finish-block{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:4px;align-items:start;margin:1px 0 0;border:0;padding:0}
+#app[data-anime-workout=true] .finish-block>button{grid-column:2;grid-row:1;min-height:44px;background:transparent;color:#fffaf0;border:0;text-decoration:underline;text-underline-offset:4px;box-shadow:none;font-weight:800;font-size:15px;padding-inline:0;text-transform:none}
+.carbon-session-menu{min-width:0;grid-column:3;grid-row:1}
+.carbon-session-menu summary,.carbon-rest-menu summary{min-width:44px;min-height:44px;display:grid;place-items:center;list-style:none;cursor:pointer;font-size:23px;font-weight:800;color:#fffaf0}
+.carbon-session-menu:not([open]) .carbon-session-tools,.carbon-rest-menu:not([open]) .carbon-rest-actions{display:none}
+.carbon-session-tools,.carbon-rest-actions{position:absolute;right:0;bottom:calc(100% + 4px);display:flex;flex-direction:column;gap:2px;padding:5px;background:#000;border:1px solid #999;min-width:156px;z-index:5;box-shadow:0 4px 10px #000b}
+.carbon-session-tools button,.carbon-rest-actions button{min-height:44px;background:transparent;border:0;font-size:13px;color:#fffaf0;padding:5px 8px;text-align:left;text-decoration:none}
 .carbon-session-tools button[data-action=cancel-workout]{color:#ff5367}
-#app[data-anime-workout=true] .focus-controls{gap:8px;margin:auto 0 4px}
-#app[data-anime-workout=true] .focus-controls button{min-height:44px;border:1px solid #fffaf0;border-radius:4px;background:#000;color:#fffaf0}
-#app[data-anime-workout=true] .focus-controls button[data-ui=next]{background:#eb173b;color:#fffaf0;border-color:#eb173b}
-#app[data-anime-workout=true] .finish-block{display:grid;grid-template-columns:minmax(88px,1fr) minmax(0,3fr);gap:4px 8px;align-items:start;margin:0;border-top:0;padding:0}
-#app[data-anime-workout=true] .finish-block .micro{display:none}
-#app[data-anime-workout=true] .finish-block>button{grid-column:2;grid-row:1;min-height:44px;background:#000;color:#fffaf0;border:1px solid #fffaf0;text-decoration:none;box-shadow:none}
 body[data-v11-mode=gym] #rest-dock{background:#000;border:1px solid #fffaf0;border-radius:0;box-shadow:none}
 body[data-v11-mode=gym] #rest-dock strong{color:#fffaf0;font-style:italic;font-weight:950}
-@media(max-width:360px){#app[data-anime-workout=true] .carbon-workout-head{margin-inline:-11px;padding-inline:11px;gap:5px;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}#app[data-anime-workout=true] .carbon-workout-head .training-hud{padding-left:6px}#app[data-anime-workout=true] .set-table{grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) 44px;gap:5px}.pixel-scene{width:82px;flex-basis:82px}.carbon-brand small{display:block}.carbon-plan h1{font-size:24px}}
+body:has(#app[data-anime-workout=true]) #rest-dock{width:min(calc(100% - 32px),618px);padding:4px 0;border:0;border-block:1px solid #fffaf0;gap:5px;min-height:60px}
+body:has(#app[data-anime-workout=true]) #rest-dock>div:first-child{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
+body:has(#app[data-anime-workout=true]) #rest-dock>div:first-child>.tiny{position:relative;isolation:isolate;display:grid;place-items:center;min-width:70px;height:40px;color:#000;font-size:0;font-style:italic;font-weight:950}
+body:has(#app[data-anime-workout=true]) #rest-dock>div:first-child>.tiny:before{content:"";position:absolute;inset:1px 4px;transform:skewX(-16deg);background:#fffaf0;z-index:-1}
+body:has(#app[data-anime-workout=true]) #rest-dock>div:first-child>.tiny:after{content:"Nghỉ";font-size:21px}
+body:has(#app[data-anime-workout=true]) #rest-dock strong{font-size:clamp(28px,8.5vw,40px);line-height:1;letter-spacing:-.06em;white-space:nowrap}
+body:has(#app[data-anime-workout=true]) #rest-dock .sakuga-ring{display:none}
+body:has(#app[data-anime-workout=true]) #rest-dock .row{gap:1px;flex-shrink:0;align-items:center}
+body:has(#app[data-anime-workout=true]) #rest-dock [data-action=timer-stop]{min-width:80px;border:1px solid #fffaf0;border-radius:5px;background:#000;color:#fffaf0;padding-inline:8px;font-size:14px}
+.carbon-rest-menu{order:2;position:relative}
+.carbon-rest-actions{min-width:110px}
+@media(max-width:360px){#app[data-anime-workout=true] .carbon-workout-head{margin-inline:-11px;padding-inline:11px;gap:5px;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}#app[data-anime-workout=true] .carbon-workout-head .training-hud{padding-left:6px}#app[data-anime-workout=true] .set-table{grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) 44px;gap:5px}.pixel-scene{width:90px;flex-basis:90px}.carbon-ex-links{gap:4px;font-size:11px}body:has(#app[data-anime-workout=true]) #rest-dock{width:calc(100% - 22px)}body:has(#app[data-anime-workout=true]) #rest-dock>div:first-child{gap:5px}body:has(#app[data-anime-workout=true]) #rest-dock>div:first-child>.tiny{min-width:55px}body:has(#app[data-anime-workout=true]) #rest-dock [data-action=timer-stop]{min-width:62px;padding-inline:4px;font-size:12px}.carbon-brand small{display:block}.carbon-plan h1{font-size:24px}}
 @media print{body::before,body::after{display:none!important}}

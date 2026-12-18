@@ -19,7 +19,7 @@ async function run(){
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const origin='http://127.0.0.1:'+server.address().port,url=origin+'/GymLog/';
  const profile=await fs.mkdtemp(path.join(os.tmpdir(),'gymlog-e2e-'));
- const context=await engine.launchPersistentContext(profile,{headless:true,viewport:{width:390,height:844},acceptDownloads:true,serviceWorkers:'allow'});
+ const context=await engine.launchPersistentContext(profile,{headless:true,viewport:{width:390,height:844},deviceScaleFactor:process.argv[2]==='webkit'?2:1,acceptDownloads:true,serviceWorkers:'allow'});
  try{
 
  const errors=[];const track=p=>{p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());return p};
@@ -133,7 +133,7 @@ async function run(){
  await compact('2 sets long title');
  // Save preview evidence only in the synthetic fresh WebKit job.
  if(scenario==='fresh'&&process.argv[2]==='webkit'){
-  const jpg=await page.screenshot({type:'jpeg',quality:76});
+  const jpg=await page.screenshot({type:'jpeg',quality:82,scale:'css'});
   const data=jpg.toString('base64');for(let i=0;i<data.length;i+=6000)console.log('COMPACT_SCREEN normal '+i+' '+data.slice(i,i+6000));
  }
  const tools=page.locator('.focus-ex:not([hidden]) .carbon-tools');
@@ -151,10 +151,37 @@ async function run(){
  await page.evaluate(()=>{S.timerUntil=Date.now()+150000;drawTimer()});
  await compact('3 sets with rest dock');
  if(scenario==='fresh'&&process.argv[2]==='webkit'){
-  const jpg=await page.screenshot({type:'jpeg',quality:76});
+  const jpg=await page.screenshot({type:'jpeg',quality:82,scale:'css'});
   const data=jpg.toString('base64');for(let i=0;i<data.length;i+=6000)console.log('COMPACT_SCREEN rest '+i+' '+data.slice(i,i+6000));
  }
- await page.evaluate(()=>{S.timerUntil=0;drawTimer()});
+ // Reference-matched screen: use a temporary in-memory fixture, never write it to the database.
+ const beforePreview=await page.evaluate(()=>JSON.stringify(S));
+ await page.evaluate(()=>{
+  const previous=fromCatalog('biceps',2);
+  previous.sets=previous.sets.map(()=>({w:6,r:12,d:true,kind:'working'}));
+  S.workouts=[{id:'reference-history',date:localDay(),planId:'A',planName:'Full Body A',duration:40,exercises:[previous]}];
+  S.draft={id:'reference-preview',planId:'A',planName:'Full Body A',startedAt:Date.now()-2538000,trainingSnapshot:{enabled:true,phase:1,level:12},exercises:PLANS.A.ids.map(id=>{
+   const ex=fromCatalog(id,2);ex.sets=ex.sets.map(()=>({w:id==='biceps'?6:20,r:12,d:id!=='biceps',kind:'working'}));return ex;
+  })};
+  S.timerUntil=Date.now()+75000;render();
+ });
+ await compact('2 sets Biceps with rest and 5 exercises completed');
+ assert.equal(await page.locator('.exercise-selector .is-done').count(),5);
+ assert.equal(await page.locator('.focus-ex:not([hidden]) .pixel-scene').getAttribute('data-pixel'),'biceps');
+ assert.equal(await page.locator('.focus-ex:not([hidden]) .carbon-previous').innerText(),'Lần trước 6 kg × 12');
+ assert.match(await page.locator('.focus-ex:not([hidden]) .carbon-ex-rir').innerText(),/RIR 3–4/);
+ assert.equal(await page.locator('[data-ui=next]').isDisabled(),true);
+ assert.equal(await page.locator('.carbon-rest-menu').count(),1);
+ assert.equal(await page.locator('[data-action=timer-plus]').isVisible(),false);
+ await page.locator('.carbon-rest-menu summary').click();
+ assert.ok(await page.locator('[data-action=timer-plus]').isVisible());
+ assert.ok(await page.locator('[data-action=timer-minus]').isVisible());
+ await page.locator('.carbon-rest-menu summary').click();
+ if(scenario==='fresh'&&process.argv[2]==='webkit'){
+  const jpg=await page.screenshot({type:'jpeg',quality:85,scale:'device'});
+  const data=jpg.toString('base64');for(let i=0;i<data.length;i+=6000)console.log('COMPACT_SCREEN biceps '+i+' '+data.slice(i,i+6000));
+ }
+ await page.evaluate(saved=>{S=JSON.parse(saved);S.timerUntil=0;render()},beforePreview);
  await page.locator('[data-ui=focus][data-index="0"]').click();
  await page.setViewportSize({width:390,height:844});
  await page.emulateMedia({reducedMotion:'no-preference'});
@@ -163,6 +190,15 @@ async function run(){
  await page.evaluate(async()=>{const b=document.querySelector('[data-action=toggle-set][data-i="0"][data-j="0"]');await Promise.all([act(b),act(b)])});
  assert.equal(await page.evaluate(async()=>{const s=await Storage.getState();return s.draft.exercises[0].sets[0].d===true&&s.timerUntil>0}),true);
  assert.equal(await page.evaluate(()=>{drawTimer();const a=document.querySelector('[data-action=timer-plus]');drawTimer();return !!a&&a===document.querySelector('[data-action=timer-plus]')}),true);
+ const oldDeadline=await page.evaluate(()=>S.timerUntil);
+ await page.locator('.carbon-rest-menu summary').click();
+ await page.locator('[data-action=timer-plus]').click();
+ await page.waitForFunction(old=>S.timerUntil===old+30000&&!ui.mutationBusy,oldDeadline);
+ await page.locator('[data-action=timer-minus]').click();
+ await page.waitForFunction(old=>S.timerUntil===old&&!ui.mutationBusy,oldDeadline);
+ await page.locator('.carbon-rest-menu summary').click();
+ assert.equal(await page.locator('[data-action=timer-plus]').isVisible(),false);
+ console.log('PASS rest menu adjusts timer using existing actions');
  assert.equal(await page.evaluate(()=>workoutSnapshot().exercises[0].sets[0].w),12.5);
  console.log('PASS double action/timer identity/decimal');
  // Offline cold start, using a fresh page but same origin/context data.
