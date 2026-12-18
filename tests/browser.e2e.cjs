@@ -99,7 +99,9 @@ async function run(){
  await page.locator('[data-ui=next]').click();assert.equal(await scene.getAttribute('data-pixel'),'chest-machine');
  await page.locator('[data-ui=next]').click();assert.equal(await scene.count(),0,'unsupported exercise retains original guide without wrong sprite');
  assert.ok(await page.locator('.focus-ex:not([hidden]) [data-action=show-guide]').isVisible());
+ await page.locator('.carbon-session-menu summary').click();
  await page.locator('[data-ui=all]').click();
+ await page.locator('.carbon-session-menu summary').click();
  assert.equal(await page.locator('.pixel-scene').first().evaluate(el=>getComputedStyle(el).animationName),'none');
  await page.locator('[data-ui=focus][data-index="0"]').click();
  // The focus transition itself must never move the card horizontally beyond the viewport.

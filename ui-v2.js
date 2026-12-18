@@ -59,9 +59,9 @@ viewWorkout=function(){
  </div>
  <div class="workout-selector"><div class="exercise-selector" style="--exercise-count:${Math.max(1,Math.min(6,cards.length))};--track-inset:${50/Math.max(1,Math.min(6,cards.length))}%;--track-progress:${linePct}%" aria-label="Chọn bài tập">${d.exercises.map((e,i)=>`<button type="button" data-ui="focus" data-index="${i}" aria-label="Bài ${i+1}: ${ehtml(e.name)}${completed[i]?', hoàn thành':''}" aria-pressed="${!allExercises&&i===focus}" class="${completed[i]?'is-done':''}">${completed[i]?'✓':i+1}</button>`).join('')}</div></div>
  <div class="focus-deck">${cards.map(e=>e.outerHTML).join('')}</div>
- <div class="carbon-session-tools"><button type="button" data-ui="all" class="btn-small btn-ghost" aria-pressed="${allExercises}">${allExercises?'Một bài':'Tất cả bài'}</button>${b('cancel-workout','Hủy buổi','btn-danger btn-small')}</div>
+
  <div class="focus-controls"><button type="button" data-ui="prev" ${focus===0?'disabled':''}>← Bài trước</button><button type="button" data-ui="next" ${focus===d.exercises.length-1?'disabled':''}>Bài tiếp →</button></div>
- <div class="finish-block"><div class="micro">KẾT THÚC KHI ĐÃ TẬP XONG</div>${b('finish-workout','HOÀN THÀNH BUỔI TẬP ✓','btn-primary btn-wide')}</div>`;
+ <div class="finish-block"><details class="carbon-session-menu"><summary>Tùy chọn ⋯</summary><div class="carbon-session-tools"><button type="button" data-ui="all" class="btn-small btn-ghost" aria-pressed="${allExercises}">${allExercises?'Một bài':'Tất cả bài'}</button>${b('cancel-workout','Hủy buổi','btn-danger btn-small')}</div></details>${b('finish-workout','HOÀN THÀNH BUỔI TẬP ✓','btn-primary btn-wide')}</div>`;
 };
 root.addEventListener('toggle',event=>{
  const el=event.target;
