@@ -22,8 +22,29 @@ const Storage=(()=>{
       const tx=await transaction(['kv','photos'],'readwrite'),done=txDone(tx),kv=tx.objectStore('kv'),photos=tx.objectStore('photos');
       const apply=()=>{kv.put(snapshot,'main');for(const x of adds)photos.put(x);for(const id of removes)photos.delete(id)};
       const abort=()=>{try{tx.abort()}catch(_){}};
-      try{if(backup){const old=kv.get('main'),pics=photos.getAll();pics.onsuccess=()=>{try{kv.put({state:old.result||backup,photos:pics.result,createdAt:Date.now()},'before-replace');apply()}catch(_){abort()}}}else apply()}catch(e){abort();await done.catch(()=>{});throw e}
-      await done;if(!persistRequested){persistRequested=true;try{Promise.resolve(navigator.storage?.persist?.()).catch(()=>{})}catch(_){}}
+      let recoveryError=null;
+      try{if(backup){
+        const old=kv.get('main'),pics=photos.getAll();
+        pics.onsuccess=()=>{
+          // Detach recovery photos from the original IndexedDB Blob backing files.
+          // Keep the *same* readwrite transaction active while copying bytes, so
+          // a failed copy aborts before any live record is overwritten/deleted.
+          let copies=null,copyFailed=false;
+          const materialize=async()=>{const result=[];for(const p of pics.result){
+            if(!p?.blob)throw Error('Thiếu dữ liệu ảnh dự phòng');
+            result.push({...p,blob:new Blob([await p.blob.arrayBuffer()],{type:p.blob.type})});
+          }return result};
+          materialize().then(result=>{copies=result},error=>{copyFailed=true;recoveryError=error});
+          const advance=()=>{try{
+            if(copyFailed){abort();return}
+            if(copies===null){kv.getKey('main').onsuccess=advance;return}
+            kv.put({state:old.result||backup,photos:copies,createdAt:Date.now()},'before-replace');apply();
+          }catch(error){recoveryError=error;abort()}};
+          advance();
+        };
+      }else apply()}catch(e){abort();await done.catch(()=>{});throw e}
+      try{await done}catch(error){if(recoveryError)throw Error('Không tạo được bản dự phòng trước Replace: '+(recoveryError.message||recoveryError));throw error}
+      if(!persistRequested){persistRequested=true;try{Promise.resolve(navigator.storage?.persist?.()).catch(()=>{})}catch(_){}}
     });return saveQueue
   }
   async function getPhotos(ids){const tx=await transaction('photos','readonly');const st=tx.objectStore('photos');return Promise.all((ids||[]).map(id=>req(st.get(id))))}

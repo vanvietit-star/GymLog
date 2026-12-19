@@ -43,16 +43,23 @@ jobs:
       - name: Install test-only browser runner
         run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.65.2
       - run: npx playwright install --with-deps ${{ matrix.browser }}
-      - name: Prepare v11.5.2 baseline
-        run: git worktree add --detach "$RUNNER_TEMP/gymlog-old" c90822e2ecc8a2e94867554a67a3f9a801ba1176
+      - name: Prepare v11.5.3 baseline
+        run: git worktree add --detach "$RUNNER_TEMP/gymlog-old" b07f70bbaec3ef7e99518ed89454bfc4a998ee6f
+      - name: Prepare briefly deployed v11.5.4 baseline
+        run: git worktree add --detach "$RUNNER_TEMP/gymlog-transient" 66f4bf0230542abe3a755a56e2a0ecae0ef11ee8
+      - name: Real recovery integrity (photo bytes, rollback on copy failure)
+        run: node tests/recovery.e2e.cjs ${{ matrix.browser }}
       - name: Real browser regression with synthetic data
         shell: bash
         run: |
           result=0
-          for scenario in fresh upgrade; do
+          for scenario in fresh fresh fresh upgrade; do
             echo "::group::$scenario"
             node tests/browser.e2e.cjs ${{ matrix.browser }} "$RUNNER_TEMP/gymlog-old" "$scenario" || result=1
             echo "::endgroup::"
           done
+          echo "::group::upgrade from transient v11.5.4"
+          GYMLOG_BASELINE_VERSION=11.5.4 node tests/browser.e2e.cjs ${{ matrix.browser }} "$RUNNER_TEMP/gymlog-transient" upgrade || result=1
+          echo "::endgroup::"
           exit "$result"
 
