@@ -103,3 +103,7 @@ Node --check for all JS; Chromium in-memory with mock storage: two modes, gym dr
 - Includes the v11.5.4 user interface. Uses a new cache identity so clients that briefly installed v11.5.4 receive the fix.
 - Before Replace, materialize independent copies of existing photo bytes within the same IndexedDB readwrite transaction; abort if any copy fails instead of deleting the live records. Database name, version, stores, backup record shape and ZIP format are unchanged.
 - Browser regression verifies actual recovery bytes, reload, same-ID overwrite, refusal of unreadable recovery photos without partial writes, and direct upgrades from 11.5.3 and 11.5.4.
+
+## v11.5.6 — Muscle map callout alignment
+- Align labels to the inner edges of the two label columns; separate the back and triceps leaders, keep their dots inside the correct anatomical regions, and prevent leader intersections.
+- Geometry regression checks marker separation, line crossings, label bounds and marker placement on 320/390/440 px viewports. No data or calculation changes.

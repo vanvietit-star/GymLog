@@ -6,7 +6,7 @@ const candidate=path.resolve(__dirname,'..'),baseline=path.resolve(process.argv[
 if(!engine||!process.argv[3])throw Error('Usage: node tests/browser.e2e.cjs chromium|webkit <baseline>');
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.md':'text/plain; charset=utf-8','.txt':'text/plain'};
 const scenario=process.argv[4]||'upgrade';if(!['fresh','upgrade'].includes(scenario))throw Error('Unknown scenario');
-const previous=process.env.GYMLOG_BASELINE_VERSION||'11.5.3',current='11.5.5';
+const previous=process.env.GYMLOG_BASELINE_VERSION||'11.5.3',current='11.5.6';
 let root=scenario==='upgrade'?baseline:candidate;const requests=[];
 const server=http.createServer(async(req,res)=>{try{
  const u=new URL(req.url,'http://127.0.0.1');
@@ -151,6 +151,17 @@ async function run(){
   for(const tab of ['overview','progress','muscle']){
    await page.locator('.an-tabs [data-an-tab='+tab+']').click();
    const geometry=await page.evaluate(()=>({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,overflow:[...document.querySelectorAll('.an-screen button,.an-screen select,.an-panel,#an-muscle-map')].filter(e=>e.getClientRects().length).some(e=>e.getBoundingClientRect().right>innerWidth+1||e.getBoundingClientRect().left<-1)}));assert.ok(geometry.scrollWidth<=geometry.width+1&&!geometry.overflow,'Analytics overflow '+width+' '+tab+': '+JSON.stringify(geometry));
+   if(tab==='muscle'){
+    const failures=await page.evaluate(()=>{
+     const svg=document.querySelector('#an-muscle-map'),issues=[];
+     for(const label of svg.querySelectorAll('.an-map-label')){
+      const id=label.dataset.anGroup,dot=label.querySelector('circle'),point=new DOMPoint(Number(dot.getAttribute('cx')),Number(dot.getAttribute('cy'))).matrixTransform(dot.getScreenCTM());
+      const valid=[...svg.querySelectorAll('.an-region[data-an-group="'+id+'"] path')].some(path=>path.isPointInFill(point.matrixTransform(path.getScreenCTM().inverse())));
+      if(!valid)issues.push(id+' marker outside muscle');
+      for(const text of label.querySelectorAll('text')){const b=text.getBBox(),right=text.getAttribute('text-anchor')==='start';if(right?b.x<286||b.x+b.width>360:b.x<0||b.x+b.width>74)issues.push(id+' label outside column '+JSON.stringify({x:b.x,width:b.width}))}
+     }return issues;
+    });assert.deepEqual(failures,[],'Muscle leader geometry at '+width+'px');
+   }
   }
  }
  await page.setViewportSize({width:390,height:844});await page.locator('.an-tabs [data-an-tab=overview]').click();await shot('overview');
