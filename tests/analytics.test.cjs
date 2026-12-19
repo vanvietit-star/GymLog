@@ -122,10 +122,12 @@ test('dashboard renders neutral maxLoad, exact values, coverage labels and prese
  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'..','analytics-ui.js'),'utf8'),ctx);
  const initial=ctx.viewProgress();
  assert.doesNotMatch(initial,/<fallback>/);assert.match(initial,/3 ngày tập\/tuần/);assert.match(initial,/2h 0m/);assert.match(initial,/1\/2 buổi có thời gian/);
- assert.match(initial,/Kỳ trước chưa đủ lịch sử/);assert.match(initial,/LƯỢT PR THEO BÀI/);assert.match(initial,/Mỗi cột là một tuần/);assert.match(initial,/Chưa đủ dữ liệu A\/B\/C/);assert.match(initial,/Tạ cao nhất 7,5 → 8,75 kg mỗi tay/);
- assert.doesNotMatch(initial.split('GIÁO ÁN A/B/C')[0],/Lateral Raise/,'load-only metric must not rank as a strength gain');
- const key=JSON.stringify(['z','kg mỗi tay']),period=v=>handlers.click({target:{closest:()=>({dataset:{anPeriod:v},hasAttribute:a=>a==='data-an-period'})}});
- handlers.change({target:{id:'an-ex',value:key}});assert.match(ctx.viewProgress(),/8,75/);
+ assert.match(initial,/Kỳ trước chưa đủ lịch sử/);assert.match(initial,/LƯỢT PR THEO BÀI/);assert.match(initial,/Mỗi cột là một tuần/);
+ const click=(attr,v)=>{const key=attr.replace(/^data-/,'').replace(/-([a-z])/g,(_,s)=>s.toUpperCase());handlers.click({target:{closest:()=>({dataset:{[key]:v},hasAttribute:a=>a===attr})}});};
+ click('data-an-tab','muscle');assert.match(ctx.viewProgress(),/Chưa đủ dữ liệu A\/B\/C/);
+ click('data-an-tab','progress');const list=ctx.viewProgress();assert.match(list,/Tạ cao nhất 7,5 → 8,75 kg mỗi tay/);assert.match(list,/class="an-neutral">Tạ cao nhất/,'load-only metric must stay neutral, not a strength gain');
+ const key=JSON.stringify(['z','kg mỗi tay']),period=v=>click('data-an-period',v);
+ click('data-an-ex',key);assert.match(ctx.viewProgress(),/8,75/);handlers.change({target:{id:'an-ex',value:key}});
  period('7');assert.doesNotMatch(ctx.viewProgress(),/id="an-detail"/);assert.match(ctx.viewProgress(),/Chưa có bài tập trong kỳ/);
  period('30');assert.match(ctx.viewProgress(),/value="\[&quot;z&quot;,&quot;kg mỗi tay&quot;\]" selected/);
 });
