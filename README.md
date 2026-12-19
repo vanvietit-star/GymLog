@@ -93,8 +93,3 @@ Node --check for all JS; Chromium in-memory with mock storage: two modes, gym dr
 - Distinct training days for consistency; recent, prioritized insights; weight change based on the displayed seven-day trend.
 - Clarify incomplete A/B/C windows, prior-period coverage, PR units, duration coverage and empty filters. No changes to workout logic, Smart Input, data schema or backups.
 - Offline cache updated to the release version, with fresh/upgrade analytics browser regression coverage.
-
-## v11.5.4 — VIETNE Performance Analytics UI
-- Three focused views: Tổng quan, Tiến bộ (list and exercise drill-down), Nhóm cơ (interactive front/back muscle map with direct set-count callouts).
-- The 7-day map aggregates original primary groups for display, shows the original group breakdown and recorded exercise counts on selection, and never treats color as muscle growth, recovery or a biological target. Goals appear only when A/B/C are represented in the window.
-- Analytics formulas, Smart Input, workout/program handling, IndexedDB, backup format, Shooting and personal videos remain unchanged. Versioned cache stays at 69 precached resources; no new dependencies or external assets.
