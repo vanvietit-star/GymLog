@@ -98,3 +98,8 @@ Node --check for all JS; Chromium in-memory with mock storage: two modes, gym dr
 - Three focused views: Tổng quan, Tiến bộ (list and exercise drill-down), Nhóm cơ (interactive front/back muscle map with direct set-count callouts).
 - The 7-day map aggregates original primary groups for display, shows the original group breakdown and recorded exercise counts on selection, and never treats color as muscle growth, recovery or a biological target. Goals appear only when A/B/C are represented in the window.
 - Analytics formulas, Smart Input, workout/program handling, IndexedDB, backup format, Shooting and personal videos remain unchanged. Versioned cache stays at 69 precached resources; no new dependencies or external assets.
+
+## v11.5.5 — Recovery integrity fix + Analytics UI
+- Includes the v11.5.4 user interface. Uses a new cache identity so clients that briefly installed v11.5.4 receive the fix.
+- Before Replace, materialize independent copies of existing photo bytes within the same IndexedDB readwrite transaction; abort if any copy fails instead of deleting the live records. Database name, version, stores, backup record shape and ZIP format are unchanged.
+- Browser regression verifies actual recovery bytes, reload, same-ID overwrite, refusal of unreadable recovery photos without partial writes, and direct upgrades from 11.5.3 and 11.5.4.

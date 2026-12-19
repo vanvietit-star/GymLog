@@ -17,7 +17,7 @@ async function main(){
  try{
   context=await engine.launchPersistentContext(profile,{headless:true,acceptDownloads:true,...(process.env.GYMLOG_BROWSER_PATH?{executablePath:process.env.GYMLOG_BROWSER_PATH}:{})});
   const p=context.pages()[0]||await context.newPage();await p.goto(url);
-  const seed=async count=>p.evaluate(async count=>{
+  const seed=async (count,tag=0)=>p.evaluate(async ({count,tag})=>{
    const state=Storage.fresh(),photos=[];
    for(let i=0;i<count;i++){
     const id='photo-'+i,bytes=new Uint8Array(i===0?68:65537);
@@ -25,8 +25,9 @@ async function main(){
     photos.push({id,blob:new Blob([bytes],{type:'image/png'})});
    }
    state.shooting=[{id:'sample',date:'2026-12-19',n:10,pts:70,photoIds:photos.map(x=>x.id)}];
+   state.weights=[{id:'sample-weight',date:'2026-12-19',kg:60+tag}];
    await Storage.write(state,photos);return JSON.stringify(state)
-  },count);
+  },{count,tag});
   const verifyZip=async(state)=>{
    const [download]=await Promise.all([p.waitForEvent('download',{timeout:5000}),p.evaluate(()=>Storage.exportRecovery())]);
    const bytes=Array.from(await fs.readFile(await download.path()));
@@ -59,12 +60,20 @@ async function main(){
    }
   }
   console.log('PASS 8 recovery byte-for-byte rounds, including reloads');
+  const previousState=await seed(2,1);
+  await p.evaluate(async()=>{
+   const state=Storage.fresh();state.shooting=[{id:'new',date:'2026-12-19',n:10,pts:70,photoIds:['photo-0']}];
+   await Storage.replaceOrMerge(await Storage.getState(),{state,photos:[{id:'photo-0',blob:new Blob([Uint8Array.of(99)],{type:'image/png'})}]},'replace')
+  });
+  assert.equal(await p.evaluate(async()=>new Uint8Array(await (await Storage.getPhotos(['photo-0']))[0].blob.arrayBuffer())[0]),99);
+  await verifyZip(previousState);
+  console.log('PASS recovery preserves old bytes when an identical photo ID is overwritten');
   // Simulate an unreadable backing file in the actual browser. A Replace must abort
   // before deleting the live record if its recovery photo cannot be materialized.
-  const state=await seed(2);
+  const state=await seed(2,2);
   const result=await p.evaluate(async()=>{
    const before=JSON.stringify(await Storage.getState()),original=Blob.prototype.arrayBuffer;
-   let rejected=false;Blob.prototype.arrayBuffer=async function(){if(this.type==='image/png')throw new DOMException('Synthetic unreadable backing file','NotFoundError');return original.call(this)};
+   let rejected=false;Blob.prototype.arrayBuffer=async function(){if(this.type==='image/png'&&this.size===65537)throw new DOMException('Synthetic unreadable backing file','NotFoundError');return original.call(this)};
    try{await Storage.replaceOrMerge(await Storage.getState(),{state:Storage.fresh(),photos:[]},'replace')}
    catch(e){rejected=true}
    finally{Blob.prototype.arrayBuffer=original}
@@ -73,7 +82,9 @@ async function main(){
   });
   assert.deepEqual(result,{rejected:true,same:true,photos:2},'unreadable recovery photo must prevent Replace from committing');
   assert.equal(await p.evaluate(async()=>JSON.stringify(await Storage.getState())),state);
-  console.log('PASS Replace refuses unreadable recovery photo with no partial writes');
+  assert.deepEqual(await p.evaluate(async()=>Promise.all((await Storage.allPhotos()).map(async p=>({id:p.id,valid:Array.from(new Uint8Array(await p.blob.arrayBuffer())).every((v,n)=>v===(n*17+Number(p.id.split('-')[1]))%251)})))),[{id:'photo-0',valid:true},{id:'photo-1',valid:true}]);
+  await verifyZip(previousState);
+  console.log('PASS Replace refuses unreadable recovery photo with no partial writes, preserves prior recovery snapshot');
  }finally{
   await context?.close();await new Promise(resolve=>server.close(resolve));await fs.rm(profile,{recursive:true,force:true})
  }
