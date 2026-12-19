@@ -87,3 +87,9 @@ Node --check for all JS; Chromium in-memory with mock storage: two modes, gym dr
 - Targeted fixes from three independent audits: safe date rendering, structured import validation, atomic pre-Replace recovery slot (state and images; download the recovery ZIP in Settings), enqueue-time snapshots, closed-IDB recovery, best-effort pending input flush on background, mutation guard, stable rest-timer controls, consistent Smart Input advice and no silent older load for ambiguous duplicate exercises. Existing DB version, stores, backup format, training plans and training rules unchanged.
 - Production cache `gym-v11.4.3` scoped by registration; 56 assets, waiting-update guidance in Settings. No automatic reload or skipWaiting. Check ZIP actually saved to Files/iCloud; personal MP4s excluded. Video saves check an advisory origin-wide storage reserve of 20 MiB in addition to the file when estimate is available. No guarantee against eviction. Avoid two simultaneous windows; cross-window revision protection deferred.
 - Rollback baseline: 2e7b024408d06d1b57c4640deb4c55ad1934d033. Rollback code does not undo changed workout data. Browser/iPhone regression must be verified before release.
+
+## v11.5.3 — Analytics Accuracy Patch
+- Correct top-load/reps comparisons, comparable e1RM and explicitly labelled load-only changes; preserve high-rep and decimal recordings.
+- Distinct training days for consistency; recent, prioritized insights; weight change based on the displayed seven-day trend.
+- Clarify incomplete A/B/C windows, prior-period coverage, PR units, duration coverage and empty filters. No changes to workout logic, Smart Input, data schema or backups.
+- Offline cache updated to the release version, with fresh/upgrade analytics browser regression coverage.
