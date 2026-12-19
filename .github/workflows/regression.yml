@@ -45,7 +45,10 @@ jobs:
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - name: Prepare v11.5.3 baseline
         run: git worktree add --detach "$RUNNER_TEMP/gymlog-old" b07f70bbaec3ef7e99518ed89454bfc4a998ee6f
+      - name: Isolated recovery integrity (candidate)
+        run: node tests/recovery.e2e.cjs ${{ matrix.browser }}
       - name: Real browser regression with synthetic data
+        if: always()
         shell: bash
         run: |
           result=0
