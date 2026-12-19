@@ -10,3 +10,5 @@
 /* Keep the selected Analytics header clean; the other tabs retain Carbon's decoration. */
 body[data-v11-mode=gym]:has(#app[data-anime-tab=progress])::before,body[data-v11-mode=gym]:has(#app[data-anime-tab=progress])::after{display:none}
 .an-grid{gap:4px;margin:6px 0}.an-grid>div{display:flex;align-items:baseline;gap:4px;flex-wrap:wrap;border:0;padding:2px 0}.an-grid strong{font-size:17px}.an-grid small{font-size:11px}.an-grid small:first-child{width:100%;font-size:10px}.an-stats{padding:8px}.an-stats .an-overview div{padding:3px 4px}.an-screen .an-head h1{font-size:clamp(30px,8.5vw,41px)}
+/* The longest callout must fit the 70-unit right text column on every font fallback. */
+.an-map-label[data-an-group=back] .an-map-name{font-size:12px}

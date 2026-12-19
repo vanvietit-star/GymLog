@@ -31,3 +31,26 @@ test('muscle infographic uses recorded primary set counts, combined categories, 
 test('empty and partial data never show a fictitious muscle target comparison or positive progress',()=>{
  const {click}=setup({workouts:[],weights:[]});assert.match(click('data-an-tab','progress'),/Chưa có bài tập trong kỳ/);let s=click('data-an-tab','muscle');assert.match(s,/Chưa đủ dữ liệu A\/B\/C/);assert.match(s,/aria-label="Ngực: 0 set"/);assert.doesNotMatch(s,/Ngực: 0 \/ 4 set/);assert.match(click('data-an-group','chest'),/Chưa có working set/);
 });
+test('muscle callouts begin next to their own label and keep clear of every other muscle marker',()=>{
+ const {click}=setup(),s=click('data-an-tab','muscle');
+ const labels=[...s.matchAll(/<g data-an-group="([^"]+)" role="button"[^>]*class="an-map-label">([\s\S]*?)<\/g>/g)].map(([,id,html])=>{
+  const p=html.match(/<path d="M(\d+) (\d+) H(\d+) L(\d+) (\d+)"/),c=html.match(/<circle cx="(\d+)" cy="(\d+)"/),t=html.match(/<text x="(\d+)" y="(\d+)" text-anchor="(\w+)"/);
+  assert.ok(p&&c&&t,id+' geometry');const [,x,y,b,px,py]=p.map(Number);
+  assert.deepEqual([px,py],c.slice(1).map(Number),id+' path endpoint');
+  return {id,points:[[x,y],[b,y],[px,py]],dot:[px,py],labelX:Number(t[1]),labelY:Number(t[2]),anchor:t[3]};
+ });
+ assert.equal(labels.length,7);
+ const dist=(p,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy||1)));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)};
+ // On both sides a label-to-marker leader must not look attached to another dot.
+ for(const l of labels){
+  const [a,b,c]=l.points;
+  for(const other of labels.filter(o=>o.id!==l.id))assert.ok(Math.min(dist(other.dot,a,b),dist(other.dot,b,c))>=8,l.id+' leader too close to '+other.id+' marker');
+  assert.ok(Math.abs(a[0]-l.labelX)<=6,l.id+' leader detached from label');
+  assert.ok(l.anchor==='end'?a[0]>l.labelX:a[0]<l.labelX,l.id+' leader must leave inner label edge');
+ }
+ const orient=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+ for(let i=0;i<labels.length;i++)for(let j=i+1;j<labels.length;j++)for(let a=0;a<2;a++)for(let b=0;b<2;b++){
+  const p=labels[i].points[a],q=labels[i].points[a+1],r=labels[j].points[b],t=labels[j].points[b+1];
+  assert.ok(!(orient(p,q,r)*orient(p,q,t)<0&&orient(r,t,p)*orient(r,t,q)<0),labels[i].id+' leader crosses '+labels[j].id);
+ }
+});
