@@ -21,7 +21,7 @@ test('overview starts focused, exposes all three tabs, and does not render the e
 });
 test('progress list compares top load and reps without confusing load change with 1RM, opens detail and returns',()=>{
  const {html,click,change}=setup(),list=click('data-an-tab','progress');assert.match(list,/id="an-progress-list"/);assert.match(list,/Tạ cao nhất 7,5 → 8,75 kg mỗi tay/);assert.match(list,/Mức tạ/);assert.match(list,/1RM ước tính/);assert.doesNotMatch(list,/id="an-detail"/);
- const raise=JSON.stringify(['raise','kg mỗi tay']),press=JSON.stringify(['press','kg']);let detail=click('data-an-ex',raise);assert.match(detail,/id="an-detail"/);assert.match(detail,/8,75/);assert.match(detail,/data-an-back/);assert.doesNotMatch(detail,/id="an-progress-list"/);
+ const raise=JSON.stringify(['raise','kg mỗi tay']),press=JSON.stringify(['press','kg']);let detail=click('data-an-ex',raise);assert.match(detail,/id="an-detail"/);assert.match(detail,/8,75/);assert.match(detail,/data-an-back/);assert.ok(detail.indexOf('class="fake-chart"')<detail.indexOf('id="an-ex"'),'chart must precede secondary picker');assert.doesNotMatch(detail,/id="an-progress-list"/);
  detail=change(press);assert.match(detail,/Chest Press/);assert.match(click('data-an-metric','volume'),/data-an-metric="volume" aria-pressed="true"/);assert.match(click('data-an-back'),/id="an-progress-list"/);assert.doesNotMatch(html(),/id="an-detail"/);
 });
 test('muscle infographic uses recorded primary set counts, combined categories, fixed 7 days and per-exercise detail',()=>{

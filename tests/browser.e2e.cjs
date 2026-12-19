@@ -111,8 +111,8 @@ async function run(){
  });
  await page.locator('[data-an-period="30"]').click();
  assert.match(await page.locator('.an-overview').innerText(),/2h 0m/);
- await page.locator('.an-stats summary').click();
- assert.match(await page.locator('.an-stats').innerText(),/Kỳ trước chưa đủ lịch sử/);
+ await page.locator('.an-stats-extra summary').click();
+ assert.match(await page.locator('.an-stats-extra').innerText(),/Kỳ trước chưa đủ lịch sử/);
  assert.match(await page.locator('.an-overview').innerText(),/LƯỢT PR THEO BÀI/);
  await page.locator('.an-tabs [data-an-tab=progress]').click();
  await page.locator('[data-an-ex]').filter({hasText:'Lateral Raise'}).click();
@@ -153,7 +153,10 @@ async function run(){
   }
  }
  await page.setViewportSize({width:390,height:844});await page.locator('.an-tabs [data-an-tab=overview]').click();await shot('overview');
- await page.locator('.an-tabs [data-an-tab=progress]').click();await shot('progress');await page.locator('[data-an-ex]').filter({hasText:'Chest Press'}).click();await shot('detail');
+ await page.locator('.an-tabs [data-an-tab=progress]').click();await shot('progress');await page.locator('[data-an-ex]').filter({hasText:'Chest Press'}).click();
+ assert.equal(await page.evaluate(()=>getComputedStyle(document.body,'::after').display),'none','analytics header must not be obscured by the global decorative corner');
+ const chartLayout=await page.evaluate(()=>({chart:document.querySelector('#an-detail .chart').getBoundingClientRect().top,picker:document.querySelector('#an-ex').getBoundingClientRect().top,footer:document.querySelector('#bottom-nav').getBoundingClientRect().top}));assert.ok(chartLayout.chart<chartLayout.picker&&chartLayout.chart<chartLayout.footer,'chart precedes the secondary exercise picker');
+ await shot('detail');
  assert.equal(await page.evaluate(async()=>JSON.stringify(await Storage.getState())),mapState);assert.equal(await page.evaluate(()=>JSON.stringify(S)),mapState);
  assert.deepEqual(analyticsErrors,[],'Analytics console errors');page.off('console',onAnalyticsError);
  await page.evaluate(async original=>{S=JSON.parse(original);await Storage.write(S);ui.tab='menu';ui.working=false;render()},seeded);
