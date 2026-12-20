@@ -10,7 +10,7 @@ const heading=(n,name,right='')=>`<div class="m-heading"><span>${n}</span><h2>${
 const pad=n=>String(n).padStart(2,'0');
 // Artwork is deliberately keyed by known catalog IDs, never interpolated from arbitrary input.
 const PIXEL_IDS=new Set(["biceps", "cable-row", "chest-machine", "goblet-squat", "incline-db", "lat-pulldown", "lateral-raise", "leg-press", "pec-deck", "rdl", "rear-delt", "triceps"]);
-function pixelScene(id){if(!PIXEL_IDS.has(id))return '';return '<span class="pixel-scene" aria-hidden="true" data-pixel="'+id+'" style="--pixel-image:url(./pixel/'+id+'.webp)"></span>';}
+function pixelScene(id,workingSets=[]){if(!PIXEL_IDS.has(id))return '';const complete=workingSets.length>0&&workingSets.every(s=>s.d);return '<span class="pixel-scene" aria-hidden="true" data-pixel="'+id+'" data-pixel-complete="'+complete+'" style="--pixel-image:url(./pixel/'+id+'.webp)"></span>';}
 
 const exerciseCount=key=>PLANS[key].ids.reduce((n,id)=>n+plannedCount(id,key),0);
 let focus=0,focusId=null,allExercises=false;
@@ -44,7 +44,7 @@ viewWorkout=function(){
    if(meta)meta.textContent=(ex.group?ex.group+' · ':'')+Training.working(ex).length+' × '+ex.reps+(ex.unit==='giây'?' giây':'');
    const target=document.createElement('div');target.className='carbon-ex-rir';target.textContent='RIR '+rir;copy.append(target);
    if(guide){guide.textContent='Hướng dẫn';guide.classList.add('carbon-guide');guide.insertAdjacentHTML('afterbegin',svg('<path d="M12 5c-3-3-7-3-10-2v15c4-1 7-1 10 2 3-3 6-3 10-2V3c-3-1-7-1-10 2v15"/>'));links.append(guide);}
-   head.insertAdjacentHTML('beforeend',pixelScene(ex.id));
+   head.insertAdjacentHTML('beforeend',pixelScene(ex.id,Training.working(ex)));
    head.after(links);
   }
   const table=el.querySelector('.set-table.header');

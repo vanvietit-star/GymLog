@@ -112,3 +112,7 @@ Node --check for all JS; Chromium in-memory with mock storage: two modes, gym dr
 - Show recorded weigh-ins and the existing Analytics 7-day average as separate, labelled series on a calendar-spaced axis; retain up to 40 recent observed dates, with no invented daily points.
 - Use readable grid ticks and high-contrast weight card labels in OLED mode. No change to saved measurements, storage, backup, training or Analytics formulas.
 - Regression checks include decimal-comma imports, sparse/duplicate/flat data, chart geometry and contrast, and direct upgrades from v11.5.6.
+
+## v11.5.8 — Workout sprite state
+- Switch the focused sprite from repeated lifts to a gentle idle pose while the existing rest dock is visible; a completed exercise displays a stationary completion badge and a one-shot celebration on the saved final working set.
+- Unticking and ending rest return to the correct state. Off, Reduce Motion and all-exercise overview remain static. No new sprite assets, training rules, timer changes or data/schema changes.

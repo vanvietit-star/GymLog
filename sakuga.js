@@ -115,6 +115,12 @@ if(typeof window!=='undefined'&&typeof document!=='undefined')(()=>{
     const ex=S?.draft?.exercises?.[i];const card=root.querySelector('[data-exercise-index="'+i+'"]');if(ex?.sets?.[j]?.d&&SakugaPolicy.complete(ex.sets)){
      burst(card,true);
      const tag=card?.querySelector('.exercise-tag');anim(tag,[{transform:'scale(.94)'},{transform:'scale(1.04)',offset:.4},{transform:'none'}],300);
+     // Celebrate only the actual persisted transition, not reloads or ordinary re-renders.
+     if(card&&!card.hidden&&!root.querySelector('[data-ui=all][aria-pressed=true]')){
+      const sprite=card.querySelector('.pixel-scene[data-pixel-complete=true]');
+      anim(sprite,[{transform:'scale(.92)'},{transform:'translateY(-5px) scale(1)',offset:.42},{transform:'none'}],580);
+     }
+
     }else if(ex?.sets?.[j]?.d&&heavy()&&modalEl.hidden){anim(card,[{transform:'translateX(0)'},{transform:'translateX(-2px)',offset:.22},{transform:'translateX(2px)',offset:.48},{transform:'none'}],210)}
    }else if(action==='finish-workout'&&draftId&&!S.draft){const w=S.workouts.find(x=>x.id===draftId);if(w)victory(w)}
   }catch(_){}return result;

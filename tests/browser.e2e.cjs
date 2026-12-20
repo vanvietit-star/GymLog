@@ -6,7 +6,7 @@ const candidate=path.resolve(__dirname,'..'),baseline=path.resolve(process.argv[
 if(!engine||!process.argv[3])throw Error('Usage: node tests/browser.e2e.cjs chromium|webkit <baseline>');
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.md':'text/plain; charset=utf-8','.txt':'text/plain'};
 const scenario=process.argv[4]||'upgrade';if(!['fresh','upgrade'].includes(scenario))throw Error('Unknown scenario');
-const previous=process.env.GYMLOG_BASELINE_VERSION||'11.5.3',current='11.5.7';
+const previous=process.env.GYMLOG_BASELINE_VERSION||'11.5.3',current='11.5.8';
 let root=scenario==='upgrade'?baseline:candidate;const requests=[];
 const server=http.createServer(async(req,res)=>{try{
  const u=new URL(req.url,'http://127.0.0.1');
@@ -322,6 +322,12 @@ async function run(){
 
  await page.evaluate(async()=>{const b=document.querySelector('[data-action=toggle-set][data-i="0"][data-j="0"]');await Promise.all([act(b),act(b)])});
  assert.equal(await page.evaluate(async()=>{const s=await Storage.getState();return s.draft.exercises[0].sets[0].d===true&&s.timerUntil>0}),true);
+ // Actual rest state: a logged set stops the repeated lifting loop immediately.
+ const spriteState=()=>scene.evaluate(el=>({motion:getComputedStyle(el).animationName,status:getComputedStyle(el,'::after').content}));
+ assert.deepEqual(await spriteState(),{motion:'carbon-pixel-rest',status:'"NGHỈ"'});
+ await page.emulateMedia({reducedMotion:'reduce'});assert.deepEqual(await spriteState(),{motion:'none',status:'"NGHỈ"'});
+ await page.emulateMedia({reducedMotion:'no-preference'});
+
  assert.equal(await page.evaluate(()=>{drawTimer();const a=document.querySelector('[data-action=timer-plus]');drawTimer();return !!a&&a===document.querySelector('[data-action=timer-plus]')}),true);
  const oldDeadline=await page.evaluate(()=>S.timerUntil);
  await page.locator('.carbon-rest-menu .carbon-popover-toggle').click();
@@ -334,6 +340,35 @@ async function run(){
  console.log('PASS rest menu adjusts timer using existing actions');
  assert.equal(await page.evaluate(()=>workoutSnapshot().exercises[0].sets[0].w),12.5);
  console.log('PASS double action/timer identity/decimal');
+ // Finish the second working set using actual saved actions; not merely setting a CSS class.
+ await page.locator('[data-set=w][data-i="0"][data-j="1"]').fill('12,5');
+ await page.locator('[data-set=r][data-i="0"][data-j="1"]').fill('10');
+ const completedMotion=await page.evaluate(async()=>{
+  await act(document.querySelector('[data-action=toggle-set][data-i="0"][data-j="1"]'));
+  const sprite=document.querySelector('.focus-ex:not([hidden]) .pixel-scene');
+  return sprite.getAnimations().some(a=>a.effect?.target===sprite);
+ });
+ assert.equal(completedMotion,true,'a newly completed exercise must visibly celebrate once');
+ assert.deepEqual(await spriteState(),{motion:'none',status:'"✓ XONG BÀI"'});
+ assert.equal(await page.evaluate(async()=>{const s=await Storage.getState();return s.draft.exercises[0].sets.every(z=>z.d)&&s.timerUntil>0}),true);
+ await page.evaluate(()=>render());
+ assert.deepEqual(await spriteState(),{motion:'none',status:'"✓ XONG BÀI"'});
+ assert.equal(await scene.evaluate(el=>el.getAnimations().length),0,'re-render must not replay celebration');
+ // Unchecking resumes the rest state; skipping rest returns to the normal exercise loop.
+ await page.locator('[data-action=toggle-set][data-i="0"][data-j="1"]').click();
+ await page.waitForFunction(()=>!ui.mutationBusy&&!S.draft.exercises[0].sets[1].d);
+ assert.deepEqual(await spriteState(),{motion:'carbon-pixel-rest',status:'"NGHỈ"'});
+ await page.locator('[data-action=timer-stop]').click();await page.waitForFunction(()=>!S.timerUntil&&!ui.mutationBusy);
+ assert.equal((await spriteState()).motion,'carbon-pixel');
+ // Natural expiry also returns to lifting without changing saved working-set ticks.
+ await page.evaluate(()=>{S.timerUntil=Date.now()+10000;drawTimer()});
+ assert.equal((await spriteState()).motion,'carbon-pixel-rest');
+ await page.evaluate(()=>{S.timerUntil=Date.now()-10;drawTimer()});
+ assert.equal((await spriteState()).motion,'carbon-pixel');
+ await page.waitForFunction(()=>!S.timerUntil&&!ui.mutationBusy);
+ assert.equal(await page.evaluate(async()=>{const s=await Storage.getState();return s.draft.exercises[0].sets[0].d&&!s.draft.exercises[0].sets[1].d}),true);
+ console.log('PASS sprite rest/finish state, one-shot celebration, reduced motion, untick, timer skip/expiry and persisted working sets');
+
  // Offline cold start, using a fresh page but same origin/context data.
  // Stop the actual origin rather than using Playwright's offline flag (WebKit issue #42775).
  await new Promise(resolve=>{server.close(resolve);server.closeAllConnections()});
