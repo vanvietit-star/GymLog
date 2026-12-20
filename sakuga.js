@@ -6,7 +6,16 @@ const SakugaPolicy=(()=>{
  const complete=sets=>{const work=(sets||[]).filter(s=>s.kind!=='warmup');return work.length>0&&work.every(s=>s.d)};
  const expired=(previous,current,now)=>previous>0&&current===0&&previous<=now;
  const summary=w=>{const sets=(w.exercises||[]).flatMap(e=>e.sets||[]).filter(s=>s.d&&s.kind!=='warmup');return {sets:sets.length,volume:sets.reduce((n,s)=>n+(Number(s.w)||0)*(Number(s.r)||0),0),minutes:Number(w.duration)||0}};
- return Object.freeze({mode,enabled,complete,expired,summary});
+ // Exact non-looping sequences from the supplied 64×64 sprite manifest.
+ const spriteMotion=name=>{
+  const sequence=name==='exercise-clear'?[[0,200],[1,250],[0,120],[2,780],[0,600]]:name==='workout-clear'?[[0,250],[1,440],[2,1550]]:null;
+  if(!sequence)return null;
+  const duration=sequence.reduce((n,[,ms])=>n+ms,0);let elapsed=0;
+  const frame=(index,offset)=>({backgroundPosition:(index*50)+'% 0%',offset,easing:'steps(1, end)'});
+  const frames=sequence.map(([index,ms])=>{const f=frame(index,elapsed/duration);elapsed+=ms;return f});
+  frames.push(frame(sequence.at(-1)[0],1));return {duration,frames};
+ };
+ return Object.freeze({mode,enabled,complete,expired,summary,spriteMotion});
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=SakugaPolicy;
 if(typeof window!=='undefined'&&typeof document!=='undefined')(()=>{
@@ -29,12 +38,13 @@ if(typeof window!=='undefined'&&typeof document!=='undefined')(()=>{
  }
  function apply(){document.body.dataset.sakuga=level;if(!enabled())clear()}
  function setLevel(v){level=SakugaPolicy.mode(v);clear();let stored=true;try{localStorage.setItem(key,level)}catch(_){stored=false}apply();return stored}
- function anim(el,frames,duration=240){
+ function anim(el,frames,duration=240,easing='cubic-bezier(.2,.8,.2,1)'){
   if(!enabled()||!el?.isConnected||typeof el.animate!=='function')return;
   try{while(running.size>=16){const oldest=running.values().next().value;running.delete(oldest);oldest.cancel()}
-   const a=el.animate(frames,{duration,easing:'cubic-bezier(.2,.8,.2,1)',fill:'none'});running.add(a);a.onfinish=a.oncancel=()=>running.delete(a);
+   const a=el.animate(frames,{duration,easing,fill:'none'});running.add(a);a.onfinish=a.oncancel=()=>running.delete(a);
   }catch(_){}
  }
+ function playSprite(el,name){const motion=SakugaPolicy.spriteMotion(name);if(motion)anim(el,motion.frames,motion.duration,'linear')}
  function remove(el){clearTimeout(cleanupTimers.get(el));cleanupTimers.delete(el);overlays.delete(el);el.remove()}
  function overlay(cls,ms){
   if(!enabled()||!modalEl.hidden)return null;
@@ -79,9 +89,10 @@ if(typeof window!=='undefined'&&typeof document!=='undefined')(()=>{
  function victory(w){
   if(!w||ui.tab!=='history')return;
   const v=SakugaPolicy.summary(w),el=document.createElement('section');el.className='sakuga-victory';el.setAttribute('aria-label','Tóm tắt buổi tập đã lưu');
-  el.innerHTML='<div class="sakuga-victory-top"><span>WORKOUT COMPLETE</span><button type="button" class="btn-small btn-ghost" data-sakuga-dismiss aria-label="Đóng tóm tắt">✕</button></div><h2>HOÀN THÀNH</h2><p>'+ehtml(w.planName||'Buổi tập')+' · Đã lưu</p><div class="sakuga-victory-grid"><div><strong>'+fmt(v.minutes)+'</strong><small>PHÚT</small></div><div><strong>'+fmt(v.sets)+'</strong><small>WORKING SET</small></div><div><strong>'+fmt(v.volume)+'</strong><small>KG × REP</small></div></div>';
+  el.innerHTML='<div class="sakuga-victory-top"><span>WORKOUT COMPLETE</span><button type="button" class="btn-small btn-ghost" data-sakuga-dismiss aria-label="Đóng tóm tắt">✕</button></div><div class="sakuga-victory-main"><div><h2>HOÀN THÀNH</h2><p>'+ehtml(w.planName||'Buổi tập')+' · Đã lưu</p></div><span class="sakuga-workout-sprite" aria-hidden="true"></span></div><div class="sakuga-victory-grid"><div><strong>'+fmt(v.minutes)+'</strong><small>PHÚT</small></div><div><strong>'+fmt(v.sets)+'</strong><small>WORKING SET</small></div><div><strong>'+fmt(v.volume)+'</strong><small>KG × REP</small></div></div>';
   root.querySelector('.sakuga-victory')?.remove();const header=root.querySelector('.m-head');if(header)header.after(el);else root.prepend(el);
   anim(el,[{opacity:.5,transform:'translateY(12px) scale(.96)'},{opacity:1,transform:'none'}],420);
+  playSprite(el.querySelector('.sakuga-workout-sprite'),'workout-clear');
   [...el.querySelectorAll('.sakuga-victory-grid>div')].forEach((x,i)=>anim(x,[{opacity:.4,transform:'translateY(12px)'},{opacity:1,transform:'none'}],320+i*70));
   burst(el,true);
  }
@@ -118,7 +129,7 @@ if(typeof window!=='undefined'&&typeof document!=='undefined')(()=>{
      // Celebrate only the actual persisted transition, not reloads or ordinary re-renders.
      if(card&&!card.hidden&&!root.querySelector('[data-ui=all][aria-pressed=true]')){
       const sprite=card.querySelector('.pixel-scene[data-pixel-complete=true]');
-      anim(sprite,[{transform:'scale(.92)'},{transform:'translateY(-5px) scale(1)',offset:.42},{transform:'none'}],580);
+      playSprite(sprite,'exercise-clear');
      }
 
     }else if(ex?.sets?.[j]?.d&&heavy()&&modalEl.hidden){anim(card,[{transform:'translateX(0)'},{transform:'translateX(-2px)',offset:.22},{transform:'translateX(2px)',offset:.48},{transform:'none'}],210)}

@@ -116,3 +116,7 @@ Node --check for all JS; Chromium in-memory with mock storage: two modes, gym dr
 ## v11.5.8 — Workout sprite state
 - Switch the focused sprite from repeated lifts to a gentle idle pose while the existing rest dock is visible; a completed exercise displays a stationary completion badge and a one-shot celebration on the saved final working set.
 - Unticking and ending rest return to the correct state. Off, Reduce Motion and all-exercise overview remain static. No new sprite assets, training rules, timer changes or data/schema changes.
+
+## v11.5.9 — Supplied pixel animations
+- Use the supplied rest-water, exercise-clear and workout-clear WebP strips unchanged, with the original 2950/1950/2240 ms frame sequences. Rest loops during the existing timer; celebration plays once on a saved set/buổi transition. Static poses remain when effects or motion are disabled.
+- Offline cache contains 72 resources (3 new small local sprites). No changes to workout, timer, analytics, backup or storage logic.

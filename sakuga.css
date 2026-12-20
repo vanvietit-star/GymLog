@@ -8,3 +8,6 @@ body[data-sakuga=off] *,body[data-sakuga=off] *::before,body[data-sakuga=off] *:
 @media(max-width:360px){.sakuga-ring{width:19px;height:19px;flex-basis:19px}.sakuga-ring:after{inset:3px}.sakuga-timer-line{gap:4px}.sakuga-victory{padding:9px}}
 @media(prefers-reduced-motion:reduce){.sakuga-overlay,.v111-impact{display:none!important}.sakuga-victory,.sakuga-victory *{animation:none!important;transition:none!important}}
 @media print{.sakuga-overlay,.sakuga-settings,.sakuga-victory{display:none!important}}
+
+/* The saved-workout summary owns the one-shot sprite; its final frame is the static fallback. */
+.sakuga-victory-main{display:flex;align-items:center;justify-content:space-between;gap:8px}.sakuga-victory-main>div{min-width:0;flex:1}.sakuga-workout-sprite{display:block;flex:0 0 clamp(80px,26vw,116px);width:clamp(80px,26vw,116px);aspect-ratio:1;background:url(./pixel/workout-clear.webp) 100% 0%/300% 100% no-repeat;image-rendering:pixelated;pointer-events:none}

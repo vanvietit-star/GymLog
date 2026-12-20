@@ -90,10 +90,11 @@ body #app[data-anime-workout=true]{display:flex;flex-direction:column;min-height
 /* Rest is driven by the existing dock visibility; completed working sets take priority. */
 .pixel-scene{position:relative}
 .pixel-scene::after{position:absolute;left:50%;bottom:0;transform:translateX(-50%);white-space:nowrap;padding:2px 6px;background:#080808;border:1px solid currentColor;font-size:10px;font-weight:850;line-height:1.2;letter-spacing:.025em;pointer-events:none}
-body:has(#rest-dock:not([hidden])) #app[data-anime-workout=true] .pixel-scene[data-pixel-complete=false]{background-position:0 0;animation:carbon-pixel-rest 2.4s ease-in-out infinite}
+body:has(#rest-dock:not([hidden])) #app[data-anime-workout=true] .pixel-scene[data-pixel-complete=false]{background-image:url(./pixel/rest-water.webp);background-position:0% 0%;animation:carbon-pixel-rest 2950ms steps(1,end) infinite}
 body:has(#rest-dock:not([hidden])) #app[data-anime-workout=true] .pixel-scene[data-pixel-complete=false]::after{content:"NGHỈ";color:#fffaf0}
-@keyframes carbon-pixel-rest{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-.pixel-scene[data-pixel-complete=true]{background-position:0 0;animation:none}
+/* rest-water manifest: 640/280/1150/280/600 ms, frames 0/1/2/1/0. */
+@keyframes carbon-pixel-rest{0%{background-position:0% 0%}21.694915%{background-position:50% 0%}31.186441%{background-position:100% 0%}70.169492%{background-position:50% 0%}79.661017%,100%{background-position:0% 0%}}
+.pixel-scene[data-pixel-complete=true]{background-image:url(./pixel/exercise-clear.webp);background-position:0% 0%;animation:none}
 .pixel-scene[data-pixel-complete=true]::after{content:"✓ XONG BÀI";color:#67d8c8}
 /* Only the one focused exercise moves; all-exercise overview is static. */
 .focus-ex[hidden] .pixel-scene,#app:has([data-ui=all][aria-pressed=true]) .pixel-scene,body[data-sakuga=off] .pixel-scene{animation:none!important}
