@@ -6,7 +6,7 @@ const candidate=path.resolve(__dirname,'..'),baseline=path.resolve(process.argv[
 if(!engine||!process.argv[3])throw Error('Usage: node tests/browser.e2e.cjs chromium|webkit <baseline>');
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.md':'text/plain; charset=utf-8','.txt':'text/plain'};
 const scenario=process.argv[4]||'upgrade';if(!['fresh','upgrade'].includes(scenario))throw Error('Unknown scenario');
-const previous=process.env.GYMLOG_BASELINE_VERSION||'11.5.3',current='11.5.8';
+const previous=process.env.GYMLOG_BASELINE_VERSION||'11.5.3',current='11.5.9';
 let root=scenario==='upgrade'?baseline:candidate;const requests=[];
 const server=http.createServer(async(req,res)=>{try{
  const u=new URL(req.url,'http://127.0.0.1');
@@ -57,17 +57,17 @@ async function run(){
  console.log('PASS independent browser cache persistence');
  if(scenario==='upgrade'){
   root=candidate;await page.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update()});
-  const waiting=await workerStatus(page,'waiting');console.log('waiting worker',JSON.stringify(waiting));assert.equal(waiting.error,undefined);assert.equal(waiting.version,current);assert.equal(waiting.complete,true,'waiting worker precache incomplete');assert.ok(waiting.count>=69);
+  const waiting=await workerStatus(page,'waiting');console.log('waiting worker',JSON.stringify(waiting));assert.equal(waiting.error,undefined);assert.equal(waiting.version,current);assert.equal(waiting.complete,true,'waiting worker precache incomplete');assert.ok(waiting.count===72);
   assert.equal(await page.title(),'Gym Log VIETNE v'+previous,'do not reload an active old client');
   await page.close();
   await observer.waitForFunction(async()=>{const r=await navigator.serviceWorker.getRegistration('/GymLog/');return r?.active?.state==='activated'&&!r.waiting},{},{timeout:45000});
   page=track(await context.newPage());await page.goto(url);await ready(page);assert.equal(await page.title(),'Gym Log VIETNE v'+current);
  }
  const active=await workerStatus(page,'active');console.log('active worker',JSON.stringify(active));assert.equal(active.error,undefined);assert.equal(active.version,current);assert.equal(active.complete,true,'activated worker cache incomplete');
- const visible=await cacheSnapshot(page);console.log('controlled page cache names/counts',JSON.stringify(Object.fromEntries(Object.entries(visible).map(([k,v])=>[k,v.length]))));assert.ok(visible[active.cacheName]?.length>=69,'new page must have complete cache');assert.ok(!Object.keys(visible).some(x=>x.startsWith('gym-v11-dev-12:')||(scenario==='upgrade'&&x.startsWith('gym-v'+previous+':'))),'old scoped cache removed only after activation');
+ const visible=await cacheSnapshot(page);console.log('controlled page cache names/counts',JSON.stringify(Object.fromEntries(Object.entries(visible).map(([k,v])=>[k,v.length]))));assert.ok(visible[active.cacheName]?.length===72,'new page must have complete cache');assert.ok(!Object.keys(visible).some(x=>x.startsWith('gym-v11-dev-12:')||(scenario==='upgrade'&&x.startsWith('gym-v'+previous+':'))),'old scoped cache removed only after activation');
  assert.equal(await page.evaluate(async()=>JSON.stringify(await Storage.getState())),seeded,'upgrade preserved entire saved state');
  assert.equal(await page.evaluate(async()=>{const p=(await Storage.getPhotos(['fixture-photo']))[0];return p?.blob?btoa(String.fromCharCode(...new Uint8Array(await p.blob.arrayBuffer()))):null}),'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR1sAAAAASUVORK5CYII=');
- assert.equal(await page.evaluate(async version=>{const c=await caches.open('gym-v'+version+':'+location.origin+'/GymLog/');return (await c.keys()).length>=69},current),true);
+ assert.equal(await page.evaluate(async version=>{const c=await caches.open('gym-v'+version+':'+location.origin+'/GymLog/');return (await c.keys()).length===72},current),true);
  assert.equal(await page.evaluate(async()=>{const blob=await PersonalVideos.get('biceps');return blob?.size===4}),true);
  console.log('PASS upgrade/real IDB/photo and video blob preservation/scoped cache');
  // Verify malicious or malformed inputs are rejected before writes.
@@ -325,6 +325,10 @@ async function run(){
  // Actual rest state: a logged set stops the repeated lifting loop immediately.
  const spriteState=()=>scene.evaluate(el=>({motion:getComputedStyle(el).animationName,status:getComputedStyle(el,'::after').content}));
  assert.deepEqual(await spriteState(),{motion:'carbon-pixel-rest',status:'"NGHỈ"'});
+ assert.match(await scene.evaluate(el=>getComputedStyle(el).backgroundImage),/rest-water\.webp/);
+ const restTiming=await scene.evaluate(el=>{const a=el.getAnimations().find(x=>x.animationName==='carbon-pixel-rest');const d=a.effect.getTiming().duration;return {duration:d,frames:a.effect.getKeyframes().map(f=>[Math.round(f.computedOffset*d),parseFloat(f.backgroundPosition??f.backgroundPositionX)])}});
+ assert.deepEqual(restTiming,{duration:2950,frames:[[0,0],[640,50],[920,100],[2070,50],[2350,0],[2950,0]]});
+
  await page.emulateMedia({reducedMotion:'reduce'});assert.deepEqual(await spriteState(),{motion:'none',status:'"NGHỈ"'});
  await page.emulateMedia({reducedMotion:'no-preference'});
 
@@ -346,9 +350,11 @@ async function run(){
  const completedMotion=await page.evaluate(async()=>{
   await act(document.querySelector('[data-action=toggle-set][data-i="0"][data-j="1"]'));
   const sprite=document.querySelector('.focus-ex:not([hidden]) .pixel-scene');
-  return sprite.getAnimations().some(a=>a.effect?.target===sprite);
+  const a=sprite.getAnimations().find(a=>a.effect?.target===sprite);
+  return a?{duration:a.effect.getTiming().duration,frames:a.effect.getKeyframes().length}:null;
  });
- assert.equal(completedMotion,true,'a newly completed exercise must visibly celebrate once');
+ assert.deepEqual(completedMotion,{duration:1950,frames:6},'a newly completed exercise must play the supplied sequence once');
+ assert.match(await scene.evaluate(el=>getComputedStyle(el).backgroundImage),/exercise-clear\.webp/);
  assert.deepEqual(await spriteState(),{motion:'none',status:'"✓ XONG BÀI"'});
  assert.equal(await page.evaluate(async()=>{const s=await Storage.getState();return s.draft.exercises[0].sets.every(z=>z.d)&&s.timerUntil>0}),true);
  await page.evaluate(()=>render());
@@ -375,9 +381,26 @@ async function run(){
  assert.equal(await observer.evaluate(async()=>{try{await fetch('/unavailable-network-probe',{cache:'no-store'});return false}catch(_){return true}}),true,'uncached network request must fail');
  await page.close();page=track(await context.newPage());await page.goto(url);await ready(page);assert.equal(await page.title(),'Gym Log VIETNE v'+current);
  assert.equal(await page.evaluate(async()=>{const s=await Storage.getState();return s.workouts.length===1&&s.draft.exercises[0].sets[0].d}),true);
- assert.equal(await page.evaluate(async()=>{const r=await fetch('./pixel/biceps.webp');return r.ok&&(await r.arrayBuffer()).byteLength>0}),true,'sprite available offline');
+ const offlineSprites=await page.evaluate(async()=>Promise.all(['biceps','rest-water','exercise-clear','workout-clear'].map(async name=>{const img=new Image();img.src='./pixel/'+name+'.webp';await img.decode();return [name,img.naturalWidth,img.naturalHeight]})));
+ assert.deepEqual(offlineSprites,[['biceps',192,64],['rest-water',192,64],['exercise-clear',192,64],['workout-clear',192,64]],'supplied sprites decode offline');
  await page.locator('[data-action=v11-gym]').click();await page.locator('[data-to=progress]').click();await page.locator('.an-tabs [data-an-tab=muscle]').click();assert.ok(await page.locator('#an-muscle-map').isVisible());assert.match(await page.locator('.an-muscle-panel').innerText(),/Chưa đủ dữ liệu A\/B\/C/);await page.locator('g[role=button][data-an-group=biceps]').click();assert.match(await page.locator('#an-muscle-detail').innerText(),/Biceps Curl/);
  console.log('PASS offline cold start and muscle map with origin stopped');
+ // Actual saved workout (while origin is stopped) must play the third supplied animation.
+ await page.locator('#bottom-nav [data-to=home]').click();
+ const savedMotion=await page.evaluate(async()=>{
+  await act(document.querySelector('[data-action=finish-workout]'));
+  const el=document.querySelector('.sakuga-workout-sprite'),a=el?.getAnimations()[0];
+  return {url:el&&getComputedStyle(el).backgroundImage,duration:a?.effect.getTiming().duration,frames:a?.effect.getKeyframes().length};
+ });
+ assert.match(savedMotion.url,/workout-clear\.webp/);assert.equal(savedMotion.duration,2240);assert.equal(savedMotion.frames,4);
+ assert.equal(await page.evaluate(async()=>{const s=await Storage.getState();return !s.draft&&s.workouts.length===2&&s.workouts.some(w=>w.id==='sample-draft')}),true,'workout celebration follows persisted save');
+ await page.locator('.sakuga-workout-sprite').evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished.catch(()=>{}))));
+ assert.equal(await page.locator('.sakuga-workout-sprite').evaluate(el=>parseFloat(getComputedStyle(el).backgroundPosition)),100,'hold the final celebration pose');
+ await shot('workout-clear');
+ await page.locator('[data-sakuga-dismiss]').click();
+ assert.equal(await page.locator('.sakuga-workout-sprite').count(),0);
+ console.log('PASS all three supplied sprite sequences, offline workout save and one-shot celebration');
+
  assert.deepEqual(errors,[],'uncaught browser errors');
  }catch(e){console.error('scenario',scenario,'HTTP trace',JSON.stringify(requests));throw e}finally{await context.close();await fs.rm(profile,{recursive:true,force:true})}
 }

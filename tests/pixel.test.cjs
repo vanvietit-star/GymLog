@@ -15,6 +15,13 @@ for(const id of ids){
  assert.ok(sw.includes("'./pixel/"+id+".webp'"),'offline asset');
  assert.ok(fn(id).includes('data-pixel="'+id+'"'));
 }
+// The three user-supplied atlases must be included byte-for-byte, with offline URLs.
+const hashes={'rest-water':'a9379fe3501011b9d28596b9554e33da0c97536958a0b560d6423e69500d0226','exercise-clear':'d049d653c09a17c6961c3d93267035ef7bf3709efafb2d20fdc802b7e0bb6d76','workout-clear':'5d751045d5a414cb8a62d7aee4bbecdd5db27021a625bb99b4f40a7171763fa8'};
+for(const [id,hash] of Object.entries(hashes)){
+ const asset='pixel/'+id+'.webp';assert.ok(fs.existsSync(path.join(root,asset)),asset+' missing');
+ const bytes=fs.readFileSync(path.join(root,asset));assert.equal(require('node:crypto').createHash('sha256').update(bytes).digest('hex'),hash,id+' original bytes');
+ assert.ok(sw.includes("'./"+asset+"'"),asset+' must work offline');
+}
 // The sprite's completed state is distinct from its repeating exercise frames.
 assert.match(fn('biceps',[{d:true},{d:true}]),/data-pixel-complete="true"/,'all working sets logged');
 assert.match(fn('biceps',[{d:true},{d:false}]),/data-pixel-complete="false"/,'one working set is not all');
