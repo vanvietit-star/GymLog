@@ -87,6 +87,14 @@ body #app[data-anime-workout=true]{display:flex;flex-direction:column;min-height
 .carbon-guide svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .pixel-scene{flex:0 0 clamp(90px,31vw,138px);width:clamp(90px,31vw,138px);aspect-ratio:1;display:block;background-image:var(--pixel-image);background-repeat:no-repeat;background-size:300% 100%;background-position:0 0;image-rendering:pixelated;animation:carbon-pixel 1560ms steps(1,end) infinite;pointer-events:none}
 @keyframes carbon-pixel{0%{background-position:0 0}32.0513%{background-position:50% 0}50%{background-position:100% 0}82.0513%{background-position:50% 0}100%{background-position:0 0}}
+/* Rest is driven by the existing dock visibility; completed working sets take priority. */
+.pixel-scene{position:relative}
+.pixel-scene::after{position:absolute;left:50%;bottom:0;transform:translateX(-50%);white-space:nowrap;padding:2px 6px;background:#080808;border:1px solid currentColor;font-size:10px;font-weight:850;line-height:1.2;letter-spacing:.025em;pointer-events:none}
+body:has(#rest-dock:not([hidden])) #app[data-anime-workout=true] .pixel-scene[data-pixel-complete=false]{background-position:0 0;animation:carbon-pixel-rest 2.4s ease-in-out infinite}
+body:has(#rest-dock:not([hidden])) #app[data-anime-workout=true] .pixel-scene[data-pixel-complete=false]::after{content:"NGHỈ";color:#fffaf0}
+@keyframes carbon-pixel-rest{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.pixel-scene[data-pixel-complete=true]{background-position:0 0;animation:none}
+.pixel-scene[data-pixel-complete=true]::after{content:"✓ XONG BÀI";color:#67d8c8}
 /* Only the one focused exercise moves; all-exercise overview is static. */
 .focus-ex[hidden] .pixel-scene,#app:has([data-ui=all][aria-pressed=true]) .pixel-scene,body[data-sakuga=off] .pixel-scene{animation:none!important}
 @media(prefers-reduced-motion:reduce){.pixel-scene{animation:none!important}}
