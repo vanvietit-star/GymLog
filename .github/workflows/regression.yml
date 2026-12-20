@@ -49,6 +49,8 @@ jobs:
         run: git worktree add --detach "$RUNNER_TEMP/gymlog-transient" 66f4bf0230542abe3a755a56e2a0ecae0ef11ee8
       - name: Prepare v11.5.5 baseline
         run: git worktree add --detach "$RUNNER_TEMP/gymlog-previous" 8867e2a1d6536e9527e9f3ea08347e8c4337e5f4
+      - name: Prepare v11.5.6 baseline
+        run: git worktree add --detach "$RUNNER_TEMP/gymlog-recent" 9c69cbb37bf9692664e88a86a20f3e8051bc232e
       - name: Real recovery integrity (photo bytes, rollback on copy failure)
         run: node tests/recovery.e2e.cjs ${{ matrix.browser }}
       - name: Real browser regression with synthetic data
@@ -65,6 +67,9 @@ jobs:
           echo "::endgroup::"
           echo "::group::upgrade from v11.5.5"
           GYMLOG_BASELINE_VERSION=11.5.5 node tests/browser.e2e.cjs ${{ matrix.browser }} "$RUNNER_TEMP/gymlog-previous" upgrade || result=1
+          echo "::endgroup::"
+          echo "::group::upgrade from v11.5.6"
+          GYMLOG_BASELINE_VERSION=11.5.6 node tests/browser.e2e.cjs ${{ matrix.browser }} "$RUNNER_TEMP/gymlog-recent" upgrade || result=1
           echo "::endgroup::"
           exit "$result"
 

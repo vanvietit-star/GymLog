@@ -107,3 +107,8 @@ Node --check for all JS; Chromium in-memory with mock storage: two modes, gym dr
 ## v11.5.6 — Muscle map callout alignment
 - Align labels to the inner edges of the two label columns; separate the back and triceps leaders, keep their dots inside the correct anatomical regions, and prevent leader intersections.
 - Geometry regression checks marker separation, line crossings, label bounds and marker placement on 320/390/440 px viewports. No data or calculation changes.
+
+## v11.5.7 — Weight chart clarity
+- Show recorded weigh-ins and the existing Analytics 7-day average as separate, labelled series on a calendar-spaced axis; retain up to 40 recent observed dates, with no invented daily points.
+- Use readable grid ticks and high-contrast weight card labels in OLED mode. No change to saved measurements, storage, backup, training or Analytics formulas.
+- Regression checks include decimal-comma imports, sparse/duplicate/flat data, chart geometry and contrast, and direct upgrades from v11.5.6.

@@ -6,7 +6,7 @@ const candidate=path.resolve(__dirname,'..'),baseline=path.resolve(process.argv[
 if(!engine||!process.argv[3])throw Error('Usage: node tests/browser.e2e.cjs chromium|webkit <baseline>');
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.md':'text/plain; charset=utf-8','.txt':'text/plain'};
 const scenario=process.argv[4]||'upgrade';if(!['fresh','upgrade'].includes(scenario))throw Error('Unknown scenario');
-const previous=process.env.GYMLOG_BASELINE_VERSION||'11.5.3',current='11.5.6';
+const previous=process.env.GYMLOG_BASELINE_VERSION||'11.5.3',current='11.5.7';
 let root=scenario==='upgrade'?baseline:candidate;const requests=[];
 const server=http.createServer(async(req,res)=>{try{
  const u=new URL(req.url,'http://127.0.0.1');
@@ -170,6 +170,29 @@ async function run(){
  const chartLayout=await page.evaluate(()=>({chart:document.querySelector('#an-detail .chart').getBoundingClientRect().top,picker:document.querySelector('#an-ex').getBoundingClientRect().top,footer:document.querySelector('#bottom-nav').getBoundingClientRect().top}));assert.ok(chartLayout.chart<chartLayout.picker&&chartLayout.chart<chartLayout.footer,'chart precedes the secondary exercise picker');
  await shot('detail');
  assert.equal(await page.evaluate(async()=>JSON.stringify(await Storage.getState())),mapState);assert.equal(await page.evaluate(()=>JSON.stringify(S)),mapState);
+ // Weight page: true time spacing, independent raw/trend lines and readable OLED labels.
+ const weightState=await page.evaluate(async()=>{const day=n=>GymAnalytics.shift(localDay(),n);S.weights=[{id:'early',date:day(-5),kg:58.5},{id:'middle',date:day(-3),kg:'59,2'},{id:'latest',date:day(0),kg:59.4}];await Storage.write(S);render();return JSON.stringify(await Storage.getState())});
+ await page.locator('#bottom-nav [data-to=weight]').click();
+ assert.match(await page.locator('.weight-number').innerText(),/59,4/);
+ assert.match(await page.locator('.weight-legend-raw').innerText(),/59,4/);assert.match(await page.locator('.weight-legend-trend').innerText(),/59,03/);
+ for(const width of [320,390,440]){
+  await page.setViewportSize({width,height:956});
+  const result=await page.evaluate(()=>{
+   const series=name=>[...document.querySelectorAll('.weight-'+name+'-dot')].map(e=>({x:Number(e.getAttribute('cx')),y:Number(e.dataset.value)}));
+   const contrast=(a,b)=>{const lum=s=>{const [r,g,b]=s.match(/[\d.]+/g).slice(0,3).map(Number).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b};const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+   const background=getComputedStyle(document.querySelector('.weight-hero')).backgroundColor;
+   const ratios=[...document.querySelectorAll('.weight-hero .micro,.weight-number small,.weight-meta span,.weight-meta b')].map(e=>contrast(getComputedStyle(e).color,background));
+   const raw=getComputedStyle(document.querySelector('.weight-raw-line')),trend=getComputedStyle(document.querySelector('.weight-trend-line'));
+   const labels=[...document.querySelectorAll('.weight-axis')].map(e=>e.getBBox()).every(b=>b.x>=0&&b.x+b.width<=340&&b.y>=0&&b.y+b.height<=194);
+   return {raw:series('raw'),trend:series('trend'),ratios,distinct:raw.stroke!==trend.stroke&&raw.strokeDasharray==='none'&&trend.strokeDasharray!=='none',labels,overflow:document.documentElement.scrollWidth>innerWidth+1,decor:getComputedStyle(document.body,'::after').display};
+  });
+  assert.deepEqual(result.raw.map(p=>p.y),[58.5,59.2,59.4]);assert.deepEqual(result.trend.map(p=>p.y),[58.5,58.85,59.03]);
+  assert.deepEqual(result.raw.map(p=>p.x),result.trend.map(p=>p.x));const [a,b,c]=result.raw;assert.ok(Math.abs((b.x-a.x)/(c.x-b.x)-2/3)<.002);
+  assert.ok(result.ratios.length>=4&&result.ratios.every(x=>x>=4.5)&&result.distinct&&result.labels&&!result.overflow&&result.decor==='none','Weight layout '+width+'px: '+JSON.stringify(result));
+ }
+ await page.setViewportSize({width:390,height:844});await shot('weight');
+ assert.equal(await page.evaluate(async()=>JSON.stringify(await Storage.getState())),weightState);assert.equal(await page.evaluate(()=>JSON.stringify(S)),weightState);
+ console.log('PASS Weight actual/trend distinct, true calendar-day spacing, contrast, SVG label bounds, 320/390/440px, read-only IDB/state');
  assert.deepEqual(analyticsErrors,[],'Analytics console errors');page.off('console',onAnalyticsError);
  await page.evaluate(async original=>{S=JSON.parse(original);await Storage.write(S);ui.tab='menu';ui.working=false;render()},seeded);
  assert.equal(await page.evaluate(async()=>JSON.stringify(await Storage.getState())),seeded,'original fixture restored');
