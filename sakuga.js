@@ -118,7 +118,7 @@ if(typeof window!=='undefined'&&typeof document!=='undefined')(()=>{
  act=async function(button){
   const action=button.dataset.action,i=Number(button.dataset.i),j=Number(button.dataset.j);
   let before=null,draftId=null,manual=false;
-  try{const ex=S?.draft?.exercises?.[i];before=ex?{done:!!ex.sets?.[j]?.d,working:ex.sets?.[j]?.kind!=='warmup',complete:SakugaPolicy.complete(ex.sets)}:null;draftId=S?.draft?.id;manual=['timer-minus','timer-plus','timer-stop','finish-workout','cancel-workout','apply-import'].includes(action);if(manual)suppressTimer++}catch(_){}
+  try{const ex=S?.draft?.exercises?.[i];before=ex?{done:!!ex.sets?.[j]?.d,working:ex.sets?.[j]?.kind!=='warmup',complete:SakugaPolicy.complete(ex.sets)}:null;draftId=S?.draft?.id;manual=['timer-minus','timer-plus','timer-stop','confirm-finish-workout','resume-finished-workout','cancel-workout','apply-import'].includes(action);if(manual)suppressTimer++}catch(_){}
   let result;try{result=await oldAct.apply(this,arguments)}finally{if(manual)suppressTimer=Math.max(0,suppressTimer-1)}
   try{
    if(ui.failure)return result;
@@ -133,7 +133,7 @@ if(typeof window!=='undefined'&&typeof document!=='undefined')(()=>{
      }
 
     }else if(ex?.sets?.[j]?.d&&heavy()&&modalEl.hidden){anim(card,[{transform:'translateX(0)'},{transform:'translateX(-2px)',offset:.22},{transform:'translateX(2px)',offset:.48},{transform:'none'}],210)}
-   }else if(action==='finish-workout'&&draftId&&!S.draft){const w=S.workouts.find(x=>x.id===draftId);if(w)victory(w)}
+   }else if(action==='confirm-finish-workout'&&draftId&&!S.draft){const w=S.workouts.find(x=>x.id===draftId);if(w)victory(w)}
   }catch(_){}return result;
  };
  root.addEventListener('click',e=>{

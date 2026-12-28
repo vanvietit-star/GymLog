@@ -184,3 +184,15 @@ body[data-v11-mode=gym]:has(#app[data-anime-tab=weight])::after{display:none}
 .weight-raw-dot{fill:var(--weight-raw);stroke:#fffaf0;stroke-width:.7}
 .weight-trend-dot{fill:var(--weight-trend)}
 .weight-chart-note{font-size:12px;line-height:1.4;margin:3px 3px 0}
+
+/* Workout safety: single deliberate confirmation, OLED and ≥44px controls. */
+.finish-confirm {display:grid;gap:14px;padding:4px 0 8px}
+.finish-confirm h2 {margin:0;color:#ff5367;font-size:clamp(20px,5.4vw,27px);text-transform:uppercase;font-style:italic}
+.finish-confirm-count {font-size:clamp(30px,8vw,42px);line-height:1;color:#fffaf0;font-variant-numeric:tabular-nums}
+.finish-confirm progress {width:100%;height:8px;accent-color:#eb173b}
+.finish-confirm p {margin:0;color:var(--text);line-height:1.45}
+.finish-confirm button,.finish-recovery button {min-height:44px}
+.finish-recovery {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;border-left:3px solid #eb173b}
+.finish-recovery p {margin:2px 0}
+[data-edge-dragging] {translate:var(--edge-offset,0px) 0}
+@media (prefers-reduced-motion:reduce){[data-edge-dragging]{translate:none}}

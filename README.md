@@ -120,3 +120,9 @@ Node --check for all JS; Chromium in-memory with mock storage: two modes, gym dr
 ## v11.5.9 — Supplied pixel animations
 - Use the supplied rest-water, exercise-clear and workout-clear WebP strips unchanged, with the original 2950/1950/2240 ms frame sequences. Rest loops during the existing timer; celebration plays once on a saved set/buổi transition. Static poses remain when effects or motion are disabled.
 - Offline cache contains 72 resources (3 new small local sprites). No changes to workout, timer, analytics, backup or storage logic.
+
+## v11.5.10 — Workout Safety & Navigation
+- Confirm completion (even when all working sets are done); show completed/remaining working sets. Keep the existing validated partial-session save and post-save celebration.
+- Reopen only the most recently saved, unedited workout for up to one hour, with no active draft. Preserve its original ID, full pre-save draft, start time, and an unexpired rest deadline. Store/delete the local checkpoint atomically in the existing kv store; clear it on new workouts and imports. It is not part of portable JSON/ZIP backups. No database or schema version change.
+- App-local left-edge swipe closes overlays and nested views, or returns to the workout overview while keeping the draft. Root tabs do not navigate; respect input focus and reduced motion. iPhone physical gesture testing is required.
+- Add checkpoint, safety and gesture regression coverage; precache 73 assets. No changes to the training or analytics formulas, sprites, video storage, or Shooting.
