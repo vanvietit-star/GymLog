@@ -6,7 +6,7 @@ const candidate=path.resolve(__dirname,'..'),baseline=path.resolve(process.argv[
 if(!engine||!process.argv[3])throw Error('Usage: node tests/browser.e2e.cjs chromium|webkit <baseline>');
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.md':'text/plain; charset=utf-8','.txt':'text/plain'};
 const scenario=process.argv[4]||'upgrade';if(!['fresh','upgrade'].includes(scenario))throw Error('Unknown scenario');
-const previous=process.env.GYMLOG_BASELINE_VERSION||'11.5.3',current='11.5.10';
+const previous=process.env.GYMLOG_BASELINE_VERSION||'11.5.3',current='11.5.11';
 let root=scenario==='upgrade'?baseline:candidate;const requests=[];
 const server=http.createServer(async(req,res)=>{try{
  const u=new URL(req.url,'http://127.0.0.1');
@@ -57,17 +57,17 @@ async function run(){
  console.log('PASS independent browser cache persistence');
  if(scenario==='upgrade'){
   root=candidate;await page.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update()});
-  const waiting=await workerStatus(page,'waiting');console.log('waiting worker',JSON.stringify(waiting));assert.equal(waiting.error,undefined);assert.equal(waiting.version,current);assert.equal(waiting.complete,true,'waiting worker precache incomplete');assert.ok(waiting.count===73);
+  const waiting=await workerStatus(page,'waiting');console.log('waiting worker',JSON.stringify(waiting));assert.equal(waiting.error,undefined);assert.equal(waiting.version,current);assert.equal(waiting.complete,true,'waiting worker precache incomplete');assert.ok(waiting.count===74);
   assert.equal(await page.title(),'Gym Log VIETNE v'+previous,'do not reload an active old client');
   await page.close();
   await observer.waitForFunction(async()=>{const r=await navigator.serviceWorker.getRegistration('/GymLog/');return r?.active?.state==='activated'&&!r.waiting},{},{timeout:45000});
   page=track(await context.newPage());await page.goto(url);await ready(page);assert.equal(await page.title(),'Gym Log VIETNE v'+current);
  }
  const active=await workerStatus(page,'active');console.log('active worker',JSON.stringify(active));assert.equal(active.error,undefined);assert.equal(active.version,current);assert.equal(active.complete,true,'activated worker cache incomplete');
- const visible=await cacheSnapshot(page);console.log('controlled page cache names/counts',JSON.stringify(Object.fromEntries(Object.entries(visible).map(([k,v])=>[k,v.length]))));assert.ok(visible[active.cacheName]?.length===73,'new page must have complete cache');assert.ok(!Object.keys(visible).some(x=>x.startsWith('gym-v11-dev-12:')||(scenario==='upgrade'&&x.startsWith('gym-v'+previous+':'))),'old scoped cache removed only after activation');
+ const visible=await cacheSnapshot(page);console.log('controlled page cache names/counts',JSON.stringify(Object.fromEntries(Object.entries(visible).map(([k,v])=>[k,v.length]))));assert.ok(visible[active.cacheName]?.length===74,'new page must have complete cache');assert.ok(!Object.keys(visible).some(x=>x.startsWith('gym-v11-dev-12:')||(scenario==='upgrade'&&x.startsWith('gym-v'+previous+':'))),'old scoped cache removed only after activation');
  assert.equal(await page.evaluate(async()=>JSON.stringify(await Storage.getState())),seeded,'upgrade preserved entire saved state');
  assert.equal(await page.evaluate(async()=>{const p=(await Storage.getPhotos(['fixture-photo']))[0];return p?.blob?btoa(String.fromCharCode(...new Uint8Array(await p.blob.arrayBuffer()))):null}),'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR1sAAAAASUVORK5CYII=');
- assert.equal(await page.evaluate(async version=>{const c=await caches.open('gym-v'+version+':'+location.origin+'/GymLog/');return (await c.keys()).length===73},current),true);
+ assert.equal(await page.evaluate(async version=>{const c=await caches.open('gym-v'+version+':'+location.origin+'/GymLog/');return (await c.keys()).length===74},current),true);
  assert.equal(await page.evaluate(async()=>{const blob=await PersonalVideos.get('biceps');return blob?.size===4}),true);
  console.log('PASS upgrade/real IDB/photo and video blob preservation/scoped cache');
  // Verify malicious or malformed inputs are rejected before writes.

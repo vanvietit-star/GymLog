@@ -129,6 +129,9 @@ drawTimer=function(){
    wrapper.append(trigger,panel);row.prepend(wrapper);
   }
  }else if(!active&&menu){menu.before(...menu.querySelectorAll('button[data-action]'));menu.remove();}
+ const panel=row.querySelector('.carbon-rest-actions'),islandButton=row.querySelector('[data-action=rest-island-sync]');
+ if(panel&&globalThis.RestIsland?.mode()!=='off'&&globalThis.RestIsland?.supported()&&!islandButton){const button=document.createElement('button');button.type='button';button.className='btn-small';button.dataset.action='rest-island-sync';button.textContent='Dynamic Island';panel.append(button)}
+ else if(islandButton&&(!panel||globalThis.RestIsland?.mode()==='off'))islandButton.remove();
  if(dock.hidden)setCarbonPopover(row.querySelector('.carbon-rest-menu'),false);
  return result;
 };
